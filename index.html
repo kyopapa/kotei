@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>固定費 かんたん見直しチェック｜きょうパパ</title>
-<meta name="description" content="毎月の固定費を入れるだけで、どこを・いくら見直せそうかがわかる。子育て世帯向け・約3分・ログイン不要。">
+<meta name="description" content="毎月の固定費を入れるだけで、どこを・いくら見直せそうかがわかる。子育て世帯向け・約5分・ログイン不要。">
 <meta name="theme-color" content="#1B2A4A">
 <!-- Google Analytics（年末調整・ふるさと納税ツールと同じID。変えるときは下の2か所の G-4MTCNYPDV2 を差し替え） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MTCNYPDV2"></script>
@@ -25,9 +25,10 @@ html{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
-button{font:inherit;cursor:pointer}
+button,select{font:inherit;cursor:pointer}
 a{color:var(--gold)}
 .hide{display:none!important}
+.nw{display:inline-block}
 
 /* ヘッダー */
 header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -43,13 +44,13 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 .btn.out{background:transparent;color:var(--gold)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--dim)}
 .btn[disabled]{opacity:.35;cursor:default}
-.btn:focus-visible,.ch:focus-visible,.skip:focus-visible,.lnk:focus-visible,.step button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn:focus-visible,.ch:focus-visible,.skip:focus-visible,.lnk:focus-visible,.step button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* トップ */
 .top{padding:40px 0 8px;text-align:center}
 .eyebrow{margin:0;color:var(--gold);font-size:14px;font-weight:700;letter-spacing:.08em}
 .top h1{font-size:clamp(27px,8vw,34px);line-height:1.4;margin:10px 0 14px;font-weight:700;text-wrap:balance}
-.lead{font-size:16px;color:var(--sub);margin:0 0 26px;text-wrap:pretty}
+.lead{font-size:16px;color:var(--sub);margin:0 0 26px}
 .pts{list-style:none;padding:0;margin:0 auto 28px;display:grid;gap:8px;max-width:360px;text-align:left}
 .pts li{background:var(--card);border-radius:12px;padding:12px 16px;font-size:16px;display:flex;justify-content:space-between;gap:10px}
 .pts li span{color:var(--sub)}
@@ -58,9 +59,10 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 
 /* 質問 */
 .qh{padding:26px 0 2px}
-.qh h2{font-size:22px;line-height:1.5;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.qh h2{font-size:22px;line-height:1.5;margin:0 0 6px;font-weight:700}
 .qh p{margin:0;color:var(--sub);font-size:15px;line-height:1.7}
 .blk{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
+.blk.sec2{border:1px solid var(--line);background:transparent}
 .q{display:block;margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.55}
 .q small{display:block;font-weight:400;font-size:13px;color:var(--sub);margin-top:2px}
 .amt{display:flex;align-items:center;gap:10px}
@@ -68,14 +70,19 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 .amt input::placeholder{color:var(--dim);font-weight:500}
 .amt input:focus{border-color:var(--gold);outline:none}
 .amt span{font-size:16px;font-weight:700;flex:none;white-space:nowrap}
+.conv{margin:6px 0 0;font-size:14px;color:var(--gold);text-align:right;min-height:0}
+.conv:empty{display:none}
+select{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);color:var(--ink);font-size:17px}
 .chs{display:grid;gap:8px}
 .chs.two{grid-template-columns:1fr 1fr}
 .chs.three{grid-template-columns:repeat(3,1fr)}
 .chs.five{grid-template-columns:repeat(5,1fr);gap:6px}
+.chs.per{margin:0 0 10px}
 .ch{min-height:54px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-size:17px;font-weight:500;padding:8px 14px;text-align:left;line-height:1.45}
 .ch small{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:2px}
 .chs.two .ch,.chs.three .ch,.chs.five .ch{text-align:center;padding:8px 4px}
-.chs.five .ch{font-size:15px}
+.chs.three .ch,.chs.five .ch{font-size:15px}
+.chs.per .ch{min-height:44px;font-size:14px}
 .ch[aria-pressed="true"]{border-color:var(--gold);background:#3A4552;font-weight:700}
 .ch[aria-pressed="true"] small{color:var(--ink)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
@@ -87,6 +94,8 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 .step output{min-width:56px;text-align:center;font-size:20px;font-weight:700}
 .skip{display:block;width:100%;margin:4px 0 0;min-height:52px;border:1.5px dashed var(--dim);background:transparent;color:var(--sub);border-radius:12px;font-size:16px;font-weight:700}
 .skip[aria-pressed="true"]{border-style:solid;border-color:var(--gold);color:var(--gold)}
+.tip{margin:14px 0;padding:12px 14px;border-left:3px solid var(--gold);font-size:14px;line-height:1.8;color:var(--sub)}
+.tip b{color:var(--ink)}
 .gap{height:24px}
 
 /* 下部バー */
@@ -106,7 +115,7 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 .seg span{display:block;font-size:11px;color:var(--sub);margin-top:6px;line-height:1.4;text-align:center}
 .seg.on i{background:var(--gold)}
 .seg.on span{color:var(--gold);font-weight:700}
-.bmsg{margin:18px 0 0;font-size:16px;line-height:1.8;text-wrap:pretty}
+.bmsg{margin:18px 0 0;font-size:16px;line-height:1.8}
 .card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0}
 .save{text-align:center;padding:20px 16px}
 .save .k{margin:0;font-size:15px;color:var(--sub)}
@@ -120,13 +129,22 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 .stars{color:var(--gold);font-size:19px;letter-spacing:2px;white-space:nowrap}
 .stars em{color:var(--dim);font-style:normal}
 .lv{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--gold)}
-.nums{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:14px;color:var(--sub);display:grid;gap:2px}
+.nums{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:14px;color:var(--sub);display:grid;gap:3px}
 .nums b{color:var(--ink);font-size:16px}
 .nums .hit b{color:var(--gold)}
-.adv{margin:10px 0 0;font-size:16px;line-height:1.8}
+.big2{margin:12px 0 0;padding:12px;border:1px solid var(--gold);border-radius:12px;text-align:center}
+.big2 b{display:block;font-size:24px;color:var(--gold);line-height:1.3}
+.big2 span{font-size:14px;color:var(--sub)}
+.advs{margin:10px 0 0;padding:0;list-style:none}
+.advs li{position:relative;padding-left:16px;margin:6px 0;font-size:16px;line-height:1.75}
+.advs li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .memo{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--sub);line-height:1.8}
 .cons{display:inline-block;font-size:12px;font-weight:700;color:var(--bg);background:var(--sub);border-radius:6px;padding:1px 8px}
-.nw{display:inline-block}
+.ratio{display:grid;gap:8px;margin:10px 0 0}
+.ratio div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.ratio b{color:var(--gold);font-size:20px;white-space:nowrap}
+.ratio small{display:block;font-size:13px;color:var(--sub)}
+.unk{border:1px solid var(--gold);background:transparent}
 .msg{margin:30px 0 10px;padding:22px 4px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);text-align:center;font-size:17px;line-height:1.9;font-weight:500}
 .caution{margin:0;font-size:13px;color:var(--sub);text-align:center;line-height:1.8}
 .cta{margin:28px 0 14px;text-align:center}
@@ -154,7 +172,7 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 <header>
 <div class="hd">
 <div class="av"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-<div><b>きょうパパの固定費チェック</b><small>子育て世帯向け・約3分</small></div>
+<div><b>きょうパパの固定費チェック</b><small>子育て世帯向け・約5分</small></div>
 </div>
 <div class="pg"><i id="pg"></i></div>
 </header>
@@ -164,10 +182,10 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 <section id="top" class="top">
 <p class="eyebrow">家計管理ママのための</p>
 <h1>固定費<br>かんたん見直しチェック</h1>
-<p class="lead">毎月の固定費を入れるだけで、<br>どこを・いくら見直せそうかがわかります</p>
+<p class="lead"><span class="nw">毎月の固定費を入れるだけで、</span><br><span class="nw">どこを・いくら見直せそうかが</span><span class="nw">わかります</span></p>
 <ul class="pts">
-<li><span>所要時間</span><b>約3分</b></li>
-<li><span>金額</span><b>月額・おおよそでOK</b></li>
+<li><span>所要時間</span><b>約5分</b></li>
+<li><span>金額</span><b>おおよそでOK</b></li>
 <li><span>ログイン・登録</span><b>いりません</b></li>
 </ul>
 <button class="btn" id="start" type="button">チェックをはじめる</button>
@@ -181,6 +199,7 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line)}
 <ul class="note">
 <li>このチェックは、一般的な目安をもとにしたかんたんな診断です。実際の見直し額はご家庭の状況によって変わります。</li>
 <li>保険・住宅ローンなど、個別の商品の良し悪しを判断するものではありません。</li>
+<li>電気・ガス・水道の参考値は、総務省統計局「家計調査（二人以上の世帯）品目別都道府県庁所在市及び政令指定都市ランキング（2023年〜2025年平均）」の県庁所在市の年間支出を12で割ったものです（ガスは都市ガスとプロパンガスの合計）。</li>
 <li>入力した金額は、どこにも送信・保存されません。</li>
 <li>ページの使われ方（ボタンのクリックや結果の目安など）は、改善のためGoogleアナリティクスで計測しています。</li>
 </ul>
@@ -211,17 +230,21 @@ const CONFIG={
   /* 通信費：基準＝スマホ1台あたり×台数＋ネット回線（ある場合）。基準との差額＝見直せるかも額
      差額が star1 円以上→★1、star2 円以上→★2、それ未満→★3（大手キャリアで差額があるときは★2まで） */
   tel:{perPhone:2000,homeNet:4000,star1:5000,star2:1500},
-  /* 保険：目安＝大人1人あたり adult 円＋子ども1人あたり child 円
-     気になる点（内容を把握していない／件数が many 件以上／目安を超える）が 0個→★3、1個→★2、2個以上→★1
-     ★1・★2のときの見直せるかも額＝保険料×rate */
-  hoken:{adult:5000,child:2000,many:4,rate:0.2},
+  /* 保険
+     ・保障の保険（死亡・医療・がんなど、貯める保険以外すべて）の目安＝大人1人 adult 円＋子ども1人 child 円
+     ・気になる点（保障の保険が目安を超える／件数が many 件以上／分からない保険がある／貯める保険の中身が分からない）
+       0個→★3、1個→★2、2個以上→★1
+     ・見直せるかも額＝（目安超え or 件数多めなら）保障の保険×rate ＋ 分からない保険×unkRate
+     ・貯める保険（学資・個人年金・変額・終身など）は見直し額に入れない */
+  hoken:{adult:5000,child:2000,many:4,rate:0.2,unkRate:0.2},
   /* サブスク：使っていないものがある→合計×rate が見直せるかも額。合計が star1Amount 円以上なら★1、未満なら★2
      使っていないものがない→件数が many 件以上なら★2、それ以外は★3 */
   sub:{rate:0.3,star1Amount:3000,many:5},
-  /* 電気・ガス：家族の人数ごとの目安（月額）。5＝5人以上
-     ★★ ここの金額は仮の数字です。参考にする統計を決めて差し替えてください ★★
-     目安を超えた分×rate を見直せるかも額に加算。超えた割合が star1Over（0.2＝20%）より大きければ★1、少しでも超えれば★2 */
-  energy:{base:{1:10000,2:15000,3:18000,4:20000,5:22000},rate:0.3,star1Over:0.2},
+  /* 電気・ガス：住んでいる県の平均（参考値）を超えた分×rate を見直せるかも額に加算
+     参考値なので★1にはしない（超えていれば★2、範囲内なら★3） */
+  energy:{rate:0.3},
+  /* 住まい：住まい＋水道光熱費は手取りの housePct、将来のためのお金は手取りの futurePct が目安（スコアには入れない） */
+  money:{housePct:0.25,futurePct:0.30},
   /* ★ごとの減点（100点から引く） */
   deduct:{1:20,2:10,3:0},
   /* スコアの帯（上から順に、min点以上ならその帯） */
@@ -234,7 +257,29 @@ const CONFIG={
   /* ★の横に出す言葉 */
   starWord:{1:'見直しどき',2:'少し見直せるかも',3:'いい感じ'},
   /* 見直し額を何円単位で丸めるか */
-  roundTo:100
+  roundTo:100,
+  /* 県ごとの参考値（月額・円）：[県庁所在市, 電気代, ガス代（都市ガス＋プロパンガス）, 上下水道料]
+     出典：総務省統計局 家計調査（二人以上の世帯）品目別都道府県庁所在市及び政令指定都市ランキング（2023年〜2025年平均）
+     年間支出金額を12で割って四捨五入したもの */
+  area:{
+    '全国':['全国平均',12497,4945,5088],
+    '北海道':['札幌市',12884,5923,3907],'青森県':['青森市',14255,2873,6044],'岩手県':['盛岡市',13907,5221,5811],
+    '宮城県':['仙台市',12821,4741,5623],'秋田県':['秋田市',13920,4825,5618],'山形県':['山形市',16347,4305,7112],
+    '福島県':['福島市',14994,4761,6243],'茨城県':['水戸市',13607,4979,5771],'栃木県':['宇都宮市',12963,4380,5582],
+    '群馬県':['前橋市',11368,4763,5004],'埼玉県':['さいたま市',12047,5685,6430],'千葉県':['千葉市',10987,5093,5795],
+    '東京都':['東京都区部',11338,5564,4708],'神奈川県':['横浜市',11351,5775,5007],'新潟県':['新潟市',13101,6315,6051],
+    '富山県':['富山市',16971,3707,5764],'石川県':['金沢市',16242,2889,5294],'福井県':['福井市',17975,2944,5412],
+    '山梨県':['甲府市',11711,5178,5532],'長野県':['長野市',11828,4829,7069],'岐阜県':['岐阜市',13865,5801,5638],
+    '静岡県':['静岡市',12771,6088,5168],'愛知県':['名古屋市',11506,6222,4997],'三重県':['津市',11019,4604,5804],
+    '滋賀県':['大津市',11711,4718,5946],'京都府':['京都市',10908,6476,4999],'大阪府':['大阪市',11227,6551,3792],
+    '兵庫県':['神戸市',9610,5694,4415],'奈良県':['奈良市',11521,6122,6296],'和歌山県':['和歌山市',12565,3637,4122],
+    '鳥取県':['鳥取市',14548,3514,5086],'島根県':['松江市',16496,4047,6574],'岡山県':['岡山市',12390,4412,5201],
+    '広島県':['広島市',13732,5603,4408],'山口県':['山口市',14506,4353,5104],'徳島県':['徳島市',14229,4005,3575],
+    '香川県':['高松市',14248,3853,4268],'愛媛県':['松山市',12268,3707,4412],'高知県':['高知市',12549,5867,4574],
+    '福岡県':['福岡市',9783,5258,5179],'佐賀県':['佐賀市',12454,3628,5552],'長崎県':['長崎市',9797,5272,6226],
+    '熊本県':['熊本市',10956,4740,5253],'大分県':['大分市',11290,3944,4539],'宮崎県':['宮崎市',9816,3686,4956],
+    '鹿児島県':['鹿児島市',11077,4743,4261],'沖縄県':['那覇市',11571,5299,4797]
+  }
 };
 
 /* ===== ここから下は基本的に触らなくてOK ===== */
@@ -248,71 +293,96 @@ const R=n=>Math.round(n/CONFIG.roundTo)*CONFIG.roundTo;
 $('fl').href=CONFIG.line.friend;
 
 const fresh=()=>({
-  adults:2,kids:1,
+  adults:2,kids:1,pref:'',
   tel:{amt:'',carrier:'',phones:null,net:'yes'},
-  hoken:{amt:'',count:'',know:'',none:false},
+  hoken:{amt:'',per:'m',count:'',none:false,sav:'',savPer:'m',savKnow:'',unk:'',unkPer:'m'},
   sub:{amt:'',count:'',unused:'',none:false},
-  energy:{amt:''},
-  car:{amt:'',none:false},
-  house:{type:'',amt:''}
+  energy:{amt:'',gas:'',water:''},
+  car:{none:false,keep:'',ins:'',insPer:'y',vehicle:'',kind:'',years:'',cond:''},
+  edu:{amt:''},
+  house:{type:'',amt:'',rateType:'',rate:'',income:''}
 });
 let S=fresh(),step=0,completed=false;
 const LIM={adults:[1,4],kids:[0,6],'tel.phones':[1,8]};
 const get=k=>k.split('.').reduce((o,p)=>o[p],S);
 const set=(k,v)=>{const ps=k.split('.'),last=ps.pop();ps.reduce((o,p)=>o[p],S)[last]=v;};
-const clearNone=k=>{const g=S[k.split('.')[0]];if(g&&typeof g==='object'&&'none' in g)g.none=false;};
+/* 年額で入れたものは12で割って月額に */
+const mon=(k,pk)=>{const v=get(k);if(v===''||v==null)return 0;return pk&&get(pk)==='y'?Math.round(v/12):v;};
+const filled=k=>get(k)!==''&&get(k)!=null;
 
 /* ===== 入力パーツ ===== */
-const amtF=(k,label,sub,ex)=>{const id='i_'+k.replace('.','_');return `<div class="blk"><label class="q" for="${id}">${label}${sub?`<small>${sub}</small>`:''}</label><div class="amt"><input id="${id}" data-k="${k}" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="例）${ex}" value="${fmt(get(k))}"><span>円／月</span></div></div>`;};
-const choice=(k,q,opts,cls)=>{const id='q_'+k.replace('.','_');return `<div class="blk"><p class="q" id="${id}">${q}</p><div class="chs ${cls||''}" role="group" aria-labelledby="${id}">${opts.map(([v,l,s])=>`<button type="button" class="ch" data-k="${k}" data-v="${v}" aria-pressed="${String(get(k))===v}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div></div>`;};
+const kid=k=>k.replace(/\./g,'_');
+const convTxt=(k,pk)=>pk&&get(pk)==='y'&&filled(k)?`月にすると 約${yen(Math.round(get(k)/12))}`:'';
+const amtF=(k,label,sub,ex,pk)=>{const id='i_'+kid(k),per=pk?get(pk):'m';return `<div class="blk"><label class="q" for="${id}">${label}${sub?`<small>${sub}</small>`:''}</label>${pk?`<div class="chs two per" role="group" aria-label="${label}の入れ方">${[['m','月額で入れる'],['y','年額で入れる']].map(([v,l])=>`<button type="button" class="ch" data-k="${pk}" data-v="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>`:''}<div class="amt"><input id="${id}" data-k="${k}" ${pk?`data-pk="${pk}"`:''} type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="例）${ex}" value="${fmt(get(k))}"><span>円／${per==='y'?'年':'月'}</span></div><p class="conv" id="c_${kid(k)}">${convTxt(k,pk)}</p></div>`;};
+const choice=(k,q,opts,cls)=>{const id='q_'+kid(k);return `<div class="blk"><p class="q" id="${id}">${q}</p><div class="chs ${cls||''}" role="group" aria-labelledby="${id}">${opts.map(([v,l,s])=>`<button type="button" class="ch" data-k="${k}" data-v="${v}" aria-pressed="${String(get(k))===v}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div></div>`;};
 const stepper=(k,label,unit)=>{const v=get(k),[mn,mx]=LIM[k];return `<div class="srow"><span class="sl">${label}</span><div class="step"><button type="button" data-st="${k}" data-d="-1" aria-label="${label}を1${unit}へらす" ${v<=mn?'disabled':''}>−</button><output aria-live="polite">${v}${unit}</output><button type="button" data-st="${k}" data-d="1" aria-label="${label}を1${unit}ふやす" ${v>=mx?'disabled':''}>＋</button></div></div>`;};
 const skipBtn=(k,label)=>`<button type="button" class="skip" data-skip="${k}" aria-pressed="${get(k)}">${label}</button>`;
 const COUNT=[['1','1件'],['2','2件'],['3','3件'],['4','4件'],['5','5件〜']];
 const YN=[['yes','はい'],['no','いいえ']];
+const prefSel=()=>`<div class="blk"><label class="q" for="pref">住んでいる都道府県<small>電気・ガス・水道の参考値に使います</small></label><select id="pref" data-k="pref"><option value="">選んでください</option><option value="全国"${S.pref==='全国'?' selected':''}>選ばない（全国平均で見る）</option>${Object.keys(CONFIG.area).filter(p=>p!=='全国').map(p=>`<option${S.pref===p?' selected':''}>${p}</option>`).join('')}</select></div>`;
 
 /* ===== 質問（1項目1画面） ===== */
 const STEPS=[
-{id:'family',t:'ご家族の人数を教えてください',s:'いっしょに暮らしている人数でOKです。',
- html:()=>`<div class="blk">${stepper('adults','大人','人')}${stepper('kids','子ども','人')}</div>`,
- ok:()=>true},
-{id:'tel',t:'通信費は月にいくらくらい？',s:'家族みんなのスマホ代と、おうちのネット回線の合計です。',
- html:()=>amtF('tel.amt','スマホ＋ネット回線の合計','だいたいでOKです','15,000')
+{id:'family',t:'<span class="nw">ご家族と住んでいる地域を</span><span class="nw">教えてください</span>',s:'いっしょに暮らしている人数でOKです。',
+ html:()=>`<div class="blk">${stepper('adults','大人','人')}${stepper('kids','子ども','人')}</div>`+prefSel(),
+ ok:()=>!!S.pref},
+{id:'tel',t:'<span class="nw">通信費は</span><span class="nw">月にいくらくらい？</span>',s:'家族みんなのスマホ代と、おうちのネット回線の合計です。',
+ html:()=>amtF('tel.amt','スマホ＋ネット回線の合計','スマホ本体の分割払いは除いた金額で。だいたいでOKです','15,000')
   +choice('tel.carrier','おもに使っているスマホの会社は？',[
     ['major','大手','ドコモ・au・ソフトバンク'],
     ['sub','サブブランド','ワイモバイル・UQモバイル、ahamo・povo・LINEMO など'],
     ['mvno','格安SIM','楽天モバイル・mineo・IIJmio など']])
   +`<div class="blk">${stepper('tel.phones','スマホの台数','台')}</div>`
   +choice('tel.net','おうちのネット回線（光など）は？',[['yes','ある'],['no','ない']],'two'),
- ok:()=>S.tel.amt!==''&&!!S.tel.carrier},
-{id:'hoken',t:'保険料は月にいくらくらい？',s:'生命保険・医療保険・がん保険・学資保険など、家族の分の合計です。',
- html:()=>amtF('hoken.amt','保険料の合計','だいたいでOKです','20,000')
+ ok:()=>filled('tel.amt')&&!!S.tel.carrier},
+{id:'hoken1',t:'<span class="nw">保障の保険は</span><span class="nw">いくらくらい？</span>',s:'死亡・医療・がんなど、もしものときに備える保険です。学資保険や個人年金など「貯める保険」は次の画面で聞きます。',
+ html:()=>amtF('hoken.amt','保障の保険の合計','家族の分をまとめて。だいたいでOKです','15,000','hoken.per')
   +choice('hoken.count','入っている保険の数は？',COUNT,'five')
-  +choice('hoken.know','どんな保障に入っているか、だいたい分かりますか？',YN,'two')
-  +skipBtn('hoken.none','保険には入っていない'),
- ok:()=>S.hoken.none||(S.hoken.amt!==''&&!!S.hoken.count&&!!S.hoken.know)},
-{id:'sub',t:'サブスクは月にいくらくらい？',s:'動画・音楽・アプリ・読み放題など、毎月払っているものの合計です。',
+  +`<p class="tip">どの種類か分からない保険は、ここには入れずに<b>次の画面の「分からない保険」</b>に入れてください。</p>`
+  +skipBtn('hoken.none','保障の保険には入っていない'),
+ ok:()=>S.hoken.none||(filled('hoken.amt')&&!!S.hoken.count)},
+{id:'hoken2',t:'<span class="nw">貯める保険・</span><span class="nw">分からない保険は</span><span class="nw">ありますか？</span>',s:'ない場合は、空欄のまま「次へ」でOKです。',
+ html:()=>amtF('hoken.sav','貯める保険の合計','学資保険・個人年金保険・変額保険・終身保険・外貨建て保険など','10,000','hoken.savPer')
+  +(mon('hoken.sav','hoken.savPer')>0?choice('hoken.savKnow','いつまで払うか・いくら戻ってくるか、だいたい分かりますか？',YN,'two'):'')
+  +amtF('hoken.unk','どの種類か分からない保険の合計','入っているけれど中身がよく分からない保険は、ここへ','5,000','hoken.unkPer'),
+ ok:()=>mon('hoken.sav','hoken.savPer')===0||!!S.hoken.savKnow},
+{id:'sub',t:'<span class="nw">サブスクは</span><span class="nw">月にいくらくらい？</span>',s:'動画・音楽・アプリ・読み放題など、毎月払っているものの合計です。年払いのものは12で割って足してください。',
  html:()=>amtF('sub.amt','サブスクの合計','だいたいでOKです','3,000')
   +choice('sub.count','いくつ使っていますか？',COUNT,'five')
   +choice('sub.unused','最近あまり使っていないものはありますか？',[['yes','ある'],['no','ない']],'two')
   +skipBtn('sub.none','サブスクは使っていない'),
- ok:()=>S.sub.none||(S.sub.amt!==''&&!!S.sub.count&&!!S.sub.unused)},
-{id:'energy',t:'電気代とガス代は月にいくらくらい？',s:'季節で変わる場合は、1年のだいたいの平均でOKです。',
- html:()=>amtF('energy.amt','電気＋ガスの合計','オール電化の場合は電気代だけでOKです','18,000'),
- ok:()=>S.energy.amt!==''},
-{id:'car',t:'車にかかるお金は月にいくらくらい？',s:'車のローン・自動車保険・駐車場代の合計です。車がない場合はとばしてOKです。',
- html:()=>amtF('car.amt','車関連の合計','だいたいでOKです','30,000')
-  +skipBtn('car.none','車は持っていない（とばす）'),
- ok:()=>S.car.none||S.car.amt!==''},
-{id:'house',t:'住まいのお金は月にいくらくらい？',s:'家賃か、住宅ローンの毎月の返済額です。',
- html:()=>choice('house.type','どちらですか？',[['rent','家賃'],['loan','住宅ローン'],['none','どちらもない']],'three')
-  +(S.house.type==='none'?'':amtF('house.amt',S.house.type==='loan'?'住宅ローンの毎月の返済額':S.house.type==='rent'?'毎月の家賃（管理費・共益費込み）':'毎月の金額','ボーナス払いがある場合は、月にならした金額でOKです','80,000')),
- ok:()=>!!S.house.type&&(S.house.type==='none'||S.house.amt!=='')}
+ ok:()=>S.sub.none||(filled('sub.amt')&&!!S.sub.count&&!!S.sub.unused)},
+{id:'energy',t:'<span class="nw">電気・ガス・水道は</span><span class="nw">月にいくらくらい？</span>',s:'季節で変わるので、1年のだいたいの平均で。分からなければ、夏と冬の請求のまん中くらいでOKです。',
+ html:()=>amtF('energy.amt','電気代＋ガス代の合計','灯油代は入れなくてOKです','18,000')
+  +choice('energy.gas','おうちのガスは？',[['city','都市ガス'],['lp','プロパンガス'],['none','オール電化']],'three')
+  +amtF('energy.water','水道代','2か月に1回の請求なら、半分にした金額で。分からなければ空欄でOK','5,000'),
+ ok:()=>filled('energy.amt')&&!!S.energy.gas},
+{id:'car',t:'<span class="nw">車にかかるお金を</span><span class="nw">教えてください</span>',s:'車がない場合はとばしてOKです。2台以上ある場合は合計で。',
+ html:()=>skipBtn('car.none','車は持っていない（とばす）')
+  +amtF('car.keep','ローン・駐車場・ガソリン代の合計','毎月かかる維持費です','20,000')
+  +amtF('car.ins','自動車保険','年払いの方は「年額で入れる」を選ぶと、自動で12で割ります','60,000','car.insPer')
+  +choice('car.vehicle','自動車保険に「車両保険」はついていますか？',[['yes','あり'],['no','なし'],['unk','分からない']],'three')
+  +choice('car.kind','車の種類は？',[['kei','軽自動車'],['std','普通車'],['big','ミニバン・SUV']],'three')
+  +choice('car.years','その車に乗って何年くらい？',[['lt5','5年未満'],['5to10','5〜10年'],['10plus','10年以上']],'three')
+  +choice('car.cond','運転する人の範囲や年齢の条件を、最近見直しましたか？',[['yes','はい'],['no','いいえ'],['unk','分からない']],'three')
+  +`<p class="tip">このほかに、車検（ふつうは2年ごと）や自動車税（毎年5月ごろ）、タイヤ交換などの費用もかかります。今回は入れなくてOKです。</p>`,
+ ok:()=>S.car.none||(filled('car.keep')&&filled('car.ins')&&!!S.car.vehicle&&!!S.car.kind&&!!S.car.years&&!!S.car.cond)},
+{id:'edu',t:'<span class="nw">教育費・習い事は</span><span class="nw">月にいくらくらい？</span>',s:'学校・保育料・塾・習い事などの合計です。分からなければ空欄でOKです。',show:()=>S.kids>0,
+ html:()=>amtF('edu.amt','教育費・習い事の合計','今回は見直しの対象にはしません。全体を知るために使います','20,000'),
+ ok:()=>true},
+{id:'house',t:'<span class="nw">住まいのお金と、</span><span class="nw">手取りを教えてください</span>',s:'住まい＋水道光熱費は手取りの25%、貯金や投資など将来のためのお金は手取りの30%が目安です。',
+ html:()=>choice('house.type','住まいは？',[['rent','家賃'],['loan','住宅ローン'],['none','なし','持ち家・実家など']],'three')
+  +(S.house.type==='none'||!S.house.type?'':amtF('house.amt',S.house.type==='loan'?'住宅ローンの毎月の返済額':'毎月の家賃（管理費・共益費込み）','ボーナス払いがある場合は、月にならした金額でOKです','80,000'))
+  +(S.house.type==='loan'?choice('house.rateType','金利のタイプは？<small>10年固定など、期間のあるものは「固定」で</small>',[['var','変動'],['fix','固定'],['unk','分からない']],'three')
+    +choice('house.rate','今の金利はだいたい？',[['lt05','0.5%未満'],['05to1','0.5〜1%'],['1to15','1〜1.5%'],['ge15','1.5%以上'],['unk','分からない']],'three'):'')
+  +amtF('house.income','手取りの月収（夫婦の合計）','入れなくてもOK。ボーナスを除いた、毎月の振込額です','300,000'),
+ ok:()=>!!S.house.type&&(S.house.type==='none'||filled('house.amt'))&&(S.house.type!=='loan'||(!!S.house.rateType&&!!S.house.rate))}
 ];
-const N=STEPS.length;
+const ACT=()=>STEPS.filter(s=>!s.show||s.show());
 
 /* ===== 画面の切りかえ ===== */
 function render(){
-  const top=step===0,res=step>N;
+  const A=ACT(),N=A.length,top=step===0,res=step>N;
   $('top').classList.toggle('hide',!top);
   $('q').classList.toggle('hide',top||res);
   $('result').classList.toggle('hide',!res);
@@ -320,7 +390,7 @@ function render(){
   $('bar').classList.toggle('hide',top||res);
   $('pg').style.width=top?'0%':res?'100%':((step-1)/N*100)+'%';
   if(!top&&!res){
-    if(STEPS[step-1].id==='tel'&&S.tel.phones==null)S.tel.phones=Math.min(S.adults,LIM['tel.phones'][1]);
+    if(A[step-1].id==='tel'&&S.tel.phones==null)S.tel.phones=Math.min(S.adults,LIM['tel.phones'][1]);
     drawQ();
     $('cnt').textContent=`質問 ${step} / ${N}`;
     $('next').textContent=step===N?'結果を見る':'次へ';
@@ -328,21 +398,24 @@ function render(){
   if(res)showResult();
   SC.scrollTop=0;setTimeout(()=>{SC.scrollTop=0;},60);
 }
+const cur=()=>ACT()[step-1];
 function drawQ(){
-  const st=STEPS[step-1];
+  const st=cur();
   $('q').innerHTML=`<div class="qh"><h2>${st.t}</h2><p>${st.s}</p></div>${st.html()}<div class="gap"></div>`;
   upd();
 }
-const upd=()=>{if(step>=1&&step<=N)$('next').disabled=!STEPS[step-1].ok();};
-const go=d=>{step=Math.max(0,Math.min(N+1,step+d));render();};
+const upd=()=>{const st=cur();if(st)$('next').disabled=!st.ok();};
+const go=d=>{step=Math.max(0,Math.min(ACT().length+1,step+d));render();};
+/* 同じ画面の「〜はない」ボタンを解除 */
+const clearSkip=k=>{const sk=$('q').querySelector('[data-skip]');if(sk&&sk.dataset.skip.split('.')[0]===k.split('.')[0]&&get(sk.dataset.skip)){set(sk.dataset.skip,false);sk.setAttribute('aria-pressed','false');}};
 
 $('start').addEventListener('click',()=>{ev('start_check');step=1;render();});
-$('next').addEventListener('click',()=>{if(STEPS[step-1].ok())go(1);});
+$('next').addEventListener('click',()=>{const st=cur();if(st&&st.ok())go(1);});
 $('back').addEventListener('click',()=>go(-1));
 
 $('q').addEventListener('click',e=>{
   const c=e.target.closest('.ch');
-  if(c){set(c.dataset.k,c.dataset.v);clearNone(c.dataset.k);drawQ();return;}
+  if(c){set(c.dataset.k,c.dataset.v);clearSkip(c.dataset.k);drawQ();return;}
   const s=e.target.closest('[data-st]');
   if(s){const k=s.dataset.st,[mn,mx]=LIM[k];set(k,Math.min(mx,Math.max(mn,get(k)+Number(s.dataset.d))));if(k==='adults'||k==='kids')S.tel.phones=null;drawQ();return;}
   const b=e.target.closest('[data-skip]');
@@ -350,11 +423,14 @@ $('q').addEventListener('click',e=>{
 });
 $('q').addEventListener('input',e=>{
   const i=e.target.closest('input[data-k]');if(!i)return;
-  const v=num(i.value);set(i.dataset.k,v);clearNone(i.dataset.k);
-  i.value=fmt(v);
-  const sk=$('q').querySelector('[data-skip]');if(sk)sk.setAttribute('aria-pressed','false');
+  const k=i.dataset.k,v=num(i.value),before=mon('hoken.sav','hoken.savPer')>0;
+  set(k,v);clearSkip(k);i.value=fmt(v);
+  const cv=$('c_'+kid(k));if(cv)cv.textContent=convTxt(k,i.dataset.pk);
+  /* 貯める保険の金額を入れた／消したときは質問を出し入れ */
+  if(k==='hoken.sav'&&before!==(mon('hoken.sav','hoken.savPer')>0)){const pos=i.selectionStart;drawQ();const ni=$('i_hoken_sav');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos);}catch(_){}}}
   upd();
 });
+$('q').addEventListener('change',e=>{if(e.target.id==='pref'){S.pref=e.target.value;upd();}});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur();});
 /* 入力欄の外をさわったらキーボードを閉じる */
 const closeKb=e=>{const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&e.target!==ae&&!(e.target.closest&&e.target.closest('input')))ae.blur();};
@@ -363,7 +439,9 @@ document.addEventListener('mousedown',closeKb);
 
 /* ===== 判定 ===== */
 function judge(){
-  const C=CONFIG,items=[],ppl=S.adults+S.kids;
+  const C=CONFIG,items=[],unk=[],area=C.area[S.pref]||C.area['全国'];
+  const areaName=S.pref==='全国'||!S.pref?'全国平均':`${S.pref}（${area[0]}）の平均`;
+
   /* 通信費 */
   {const t=S.tel,base=C.tel.perPhone*t.phones+(t.net==='yes'?C.tel.homeNet:0),diff=Math.max(0,t.amt-base);
    let star=diff>=C.tel.star1?1:diff>=C.tel.star2?2:3;
@@ -372,53 +450,99 @@ function judge(){
      :t.carrier==='major'?'同じ会社のサブブランドや格安SIMに変えるだけで、ぐっと下がるかも。'
      :t.carrier==='sub'?'データの使い方に合ったプランになっているか、ネット回線とのセット割も見てみませんか？'
      :'スマホのプランは安め。ネット回線の料金や、使っていないオプションを見てみませんか？';
-   items.push({id:'tel',name:'通信費',star,save:R(diff),now:t.amt,base:`月${yen(base)}（スマホ${t.phones}台${t.net==='yes'?'＋ネット回線':''}）`,adv});}
+   items.push({id:'tel',name:'通信費',star,save:star===3?0:R(diff),
+     rows:[`いま：<b>月${yen(t.amt)}</b>`,`目安：月${yen(base)}（スマホ${t.phones}台${t.net==='yes'?'＋ネット回線':''}）`],advs:[adv]});}
+
   /* 保険 */
-  {const h=S.hoken,base=C.hoken.adult*S.adults+C.hoken.child*S.kids;
-   if(h.none){
-     items.push({id:'hoken',name:'保険',star:2,save:0,now:0,adv:'保険に入っていない場合は、もしものときの備えが足りているか、一度たしかめてみませんか？'});
-   }else{
-     const f=[];
-     if(h.know==='no')f.push('know');
-     if(Number(h.count)>=C.hoken.many)f.push('many');
-     if(h.amt>base)f.push('over');
-     const star=f.length===0?3:f.length===1?2:1; /* 「把握していない」は必ず1個以上になるので★2以下 */
-     const adv=star===3?'金額・件数ともに目安の範囲です。家族が増えたときや更新のときに見直すと安心です。'
-       :f.includes('know')?'どんな保障に入っているか一度整理するだけで、重なりやムダが見つかるかも。'
-       :f.includes('many')?'保障が重なっているものがあるかも。まとめると保険料が下がることがあります。'
-       :'目安より少し多めかも。保障の大きさが今の家族に合っているか見てみませんか？';
-     items.push({id:'hoken',name:'保険',star,save:star<3?R(h.amt*C.hoken.rate):0,now:h.amt,base:`月${yen(base)}（大人${S.adults}人・子ども${S.kids}人）`,adv});
-   }}
+  {const h=S.hoken,prot=h.none?0:mon('hoken.amt','hoken.per'),sav=mon('hoken.sav','hoken.savPer'),uk=mon('hoken.unk','hoken.unkPer');
+   const base=C.hoken.adult*S.adults+C.hoken.child*S.kids,f=[],adv=[];
+   if(prot>base){f.push('over');adv.push('保障の保険が目安より多めかも。保障の大きさが今の家族に合っているか見てみませんか？');}
+   if(!h.none&&Number(h.count)>=C.hoken.many){f.push('many');adv.push('保障が重なっているものがあるかも。まとめると保険料が下がることがあります。');}
+   if(uk>0){f.push('unk');adv.push('どの種類か分からない保険は、見直しのいちばんの候補。中身を整理するだけでムダが見つかるかも。');unk.push(`どの種類か分からない保険（月${yen(uk)}）`);}
+   if(sav>0&&h.savKnow==='no'){f.push('savunk');adv.push('貯める保険は、いつまで払って、いくら戻ってくるかを確認しておくと安心です。');unk.push('貯める保険の中身（いつまで払うか・いくら戻ってくるか）');}
+   let star,save=0;
+   if(prot===0&&sav===0&&uk===0){star=2;adv.push('保険に入っていない場合は、もしものときの備えが足りているか、一度たしかめてみませんか？');}
+   else{
+     star=f.length===0?3:f.length===1?2:1;
+     if(f.includes('over')||f.includes('many'))save+=R(prot*C.hoken.rate);
+     save+=R(uk*C.hoken.unkRate);
+     if(prot===0)adv.push('保障の保険がない場合は、もしものときの備えが足りているかも確認してみませんか？');
+     else if(star===3)adv.push('保障の保険は目安の範囲です。家族が増えたときや更新のときに見直すと安心です。');
+   }
+   const rows=[`保障の保険：<b>月${yen(prot)}</b>`,`目安：月${yen(base)}（大人${S.adults}人・子ども${S.kids}人）`];
+   if(sav>0)rows.push(`貯める保険：<b>月${yen(sav)}</b>（見直し額の計算には入れていません）`);
+   if(uk>0)rows.push(`分からない保険：<b>月${yen(uk)}</b>（見直しの候補）`);
+   items.push({id:'hoken',name:'保険',star,save,rows,advs:adv,
+     memo:'<span class="nw">※このスコアは「金額」だけで</span><span class="nw">判定しています。</span><br>保険は安ければいいわけではなく、<br><span class="nw">必要な保障が足りているかは</span><span class="nw">別の確認が必要です。</span>'
+       +(sav>0?'<br><br>※貯める保険は、途中でやめると払ったお金より戻りが少なくなることがあります。やめる前に一度ご相談ください。':'')});}
+
   /* サブスク */
   {const s=S.sub;let star=3,save=0,adv;
    if(s.none)adv='サブスクはなし。すっきりしていて、いい感じです。';
    else if(s.unused==='yes'){save=R(s.amt*C.sub.rate);star=s.amt>=C.sub.star1Amount?1:2;adv='最近使っていないものを解約するだけで、来月からすぐに効果が出るかも。';}
    else if(Number(s.count)>=C.sub.many){star=2;adv='件数が多めかも。似たサービスがかぶっていないか見てみませんか？';}
    else adv='ちゃんと使えていて、いい感じです。年に1回ほど見直すと安心です。';
-   items.push({id:'sub',name:'サブスク',star,save,now:s.none?0:s.amt,adv});}
-  /* 電気・ガス */
-  {const e=S.energy,key=Math.min(Math.max(ppl,1),5),base=C.energy.base[key],over=e.amt-base;
-   let star=3,save=0,adv='目安の範囲におさまっています。いい感じです。';
-   if(over>0){save=R(over*C.energy.rate);star=over/base>C.energy.star1Over?1:2;
-     adv=star===1?'目安より多めかも。電気・ガスの会社や料金プランを切りかえると下がることがあります。':'目安より少しだけ多めかも。料金プランが暮らし方に合っているか見てみませんか？';}
-   items.push({id:'energy',name:'電気・ガス',star,save,now:e.amt,base:`月${yen(base)}くらい（${key>=5?'5人以上':key+'人'}家族）`,adv});}
+   items.push({id:'sub',name:'サブスク',star,save,rows:[`いま：<b>月${yen(s.none?0:s.amt)}</b>`],advs:[adv]});}
+
+  /* 電気・ガス（参考値と比べる。★1にはしない） */
+  {const e=S.energy,base=area[1]+area[2],over=e.amt-base,adv=[];let star=3,save=0;
+   if(over>0){star=2;save=R(over*C.energy.rate);adv.push('参考値より多めかも。電気・ガスの会社や料金プランを切りかえると下がることがあります。');}
+   else adv.push('参考値の範囲におさまっています。いい感じです。');
+   if(e.gas==='lp')adv.push('プロパンガスは、ガス会社によって料金の差が大きいもの。ほかの会社と比べてみると下がることがあります。');
+   const rows=[`いま：<b>月${yen(e.amt)}</b>（電気＋ガス）`,`参考値：月${yen(base)}（${areaName}）`];
+   if(filled('energy.water'))rows.push(`水道代：<b>月${yen(e.water)}</b>（参考値 月${yen(area[3])}）`);
+   items.push({id:'energy',name:'電気・ガス',star,save,rows,advs:adv,
+     memo:`※参考値は総務省「家計調査」（2023〜2025年平均・2人以上の世帯）の${area[0]==='全国平均'?'全国平均':area[0]+'の数字'}を月額にしたものです。子どもの有無や家の広さ、季節によって大きく変わるので、あくまで参考にしてください。`});}
 
   const score=Math.max(0,100-items.reduce((a,i)=>a+C.deduct[i.star],0));
   const band=C.bands.find(b=>score>=b.min)||C.bands[C.bands.length-1];
   const month=items.reduce((a,i)=>a+i.save,0);
   items.sort((a,b)=>b.save-a.save||a.star-b.star);
 
-  /* 車・住宅（スコア・金額の計算には入れない） */
+  /* ここから下はスコア・見直し額に入れない */
   const cons=[];
-  if(!S.car.none&&S.car.amt!=='')cons.push({name:'車',now:S.car.amt,adv:'自動車保険やローンは、補償の内容や条件を見直すと下がることがあります。'});
-  if(S.house.type==='loan')cons.push({name:'住宅ローン',now:S.house.amt,adv:'金利や残りの期間によっては、ほかの銀行のローンに乗りかえる（借り換え）ことで、返済の総額が下がる場合があります。'});
-  if(S.house.type==='rent')cons.push({name:'家賃',now:S.house.amt,adv:'家賃はいちばん大きな固定費。更新のタイミングなどで、今の暮らしに合っているか考えてみませんか？'});
-  return {items,cons,score,band,month,year:month*12};
+  const H=S.house,inc=filled('house.income')?H.income:0;
+  const util=(S.energy.amt||0)+(filled('energy.water')?S.energy.water:0);
+  const houseAmt=H.type==='none'?0:(H.amt||0),total=houseAmt+util;
+  /* 住まい */
+  {const rows=[],adv=[];
+   if(H.type!=='none')rows.push(`${H.type==='loan'?'住宅ローン':'家賃'}：<b>月${yen(houseAmt)}</b>`);
+   rows.push(`水道光熱費：<b>月${yen(util)}</b>（電気・ガス${filled('energy.water')?'・水道':'。水道代は入っていません'}）`);
+   rows.push(`合計：<b>月${yen(total)}</b>`);
+   let big='';
+   if(inc>0){const p=Math.round(total/inc*1000)/10,ok=p<=C.money.housePct*100;
+     big=`<div class="big2"><span>手取りの</span><b>${p}%</b><span>目安は${C.money.housePct*100}%</span></div>`;
+     adv.push(ok?'住まいのお金は目安の範囲内です。いい感じです。':'目安より多めですが、住まいはすぐには変えにくいもの。ほかの固定費を整えていけば大丈夫です。');}
+   else if(total>0){adv.push(`住まい＋水道光熱費の目安は手取りの${C.money.housePct*100}%。今の月${yen(total)}が目安におさまるのは、手取りが月${yen(Math.ceil(total/C.money.housePct/1000)*1000)}以上のときです。`);}
+   if(H.type==='loan'){
+     const RT={var:'変動',fix:'固定',unk:'分からない'},RR={lt05:'0.5%未満','05to1':'0.5〜1%','1to15':'1〜1.5%',ge15:'1.5%以上',unk:'分からない'};
+     rows.push(`金利：${RT[H.rateType]}・${RR[H.rate]}`);
+     if(H.rateType==='unk'||H.rate==='unk'){unk.push('住宅ローンの金利');adv.push('まずは返済予定表などで、今の金利を確認してみましょう。');}
+     if(H.rateType==='var')adv.push('変動金利は、金利が上がると返済額が増えることも。今のうちに備え方を確認しておくと安心です。');
+     adv.push('金利や残りの期間によっては、ほかの銀行のローンに乗りかえる（借り換え）ことで、返済の総額が下がる場合があります。');
+   }
+   if(H.type==='rent')adv.push('家賃はいちばん大きな固定費。更新のタイミングなどで、今の暮らしに合っているか考えてみませんか？');
+   cons.push({name:'住まい',rows,big,advs:adv,memo:'※住まいのお金は、すぐに変えにくいものなので、今回のスコアと見直し額の計算には入れていません。'});}
+  /* 車 */
+  if(!S.car.none){const c=S.car,ins=mon('car.ins','car.insPer'),adv=[];
+   const KIND={kei:'軽自動車',std:'普通車',big:'ミニバン・SUV'},YRS={lt5:'5年未満','5to10':'5〜10年','10plus':'10年以上'},VEH={yes:'あり',no:'なし',unk:'分からない'};
+   if(c.vehicle==='yes'&&c.years==='10plus')adv.push('乗って10年以上の車に車両保険がついているなら、外すと保険料が下がるかも。');
+   else if(c.vehicle==='yes'&&c.years==='5to10')adv.push('車の価値が下がってきたら、車両保険を見直すタイミングです。');
+   if(c.vehicle==='unk'){unk.push('自動車保険に車両保険がついているか');adv.push('保険証券で、車両保険がついているか確認してみましょう。');}
+   if(c.cond!=='yes'){adv.push('運転する人の範囲や年齢の条件を今の家族に合わせると、保険料が下がることがあります。');if(c.cond==='unk')unk.push('自動車保険の運転する人の条件');}
+   if(c.insPer==='m')adv.push('自動車保険は、年払いにすると月払いより割安になることがあります。');
+   if(!adv.length)adv.push('自動車保険は、車の種類や車両保険の有無で大きく変わります。更新のときに条件を見直すと安心です。');
+   cons.push({name:'車',rows:[`維持費（ローン・駐車場・ガソリン）：<b>月${yen(c.keep)}</b>`,`自動車保険：<b>月${yen(ins)}</b>${c.insPer==='y'?`（年${yen(c.ins)}を12で割った金額）`:''}`,`${KIND[c.kind]}・乗って${YRS[c.years]}・車両保険 ${VEH[c.vehicle]}`],advs:adv,
+     memo:'※このほかに、車検（ふつうは2年ごと）や自動車税（毎年5月ごろ）、タイヤ交換などの費用もかかります。車のお金は今回のスコアと見直し額の計算には入れていません。'});}
+  /* 教育費・習い事 */
+  if(S.kids>0&&filled('edu.amt')&&S.edu.amt>0)cons.push({name:'教育費・習い事',tag:'今回は対象外',rows:[`いま：<b>月${yen(S.edu.amt)}</b>`],advs:['子どもの今の楽しみや成長につながるお金なので、今回は見直しの対象にしていません。将来の教育資金の準備は、相談でいっしょに考えられます。']});
+
+  return {items,cons,unk,score,band,month,year:month*12,inc};
 }
 
 /* ===== 結果画面 ===== */
 const stars=n=>`<span class="stars" role="img" aria-label="星3つ中${n}つ">${'★'.repeat(n)}<em>${'★'.repeat(3-n)}</em></span>`;
-const HOKEN_NOTE='<span class="nw">※このスコアは「金額」だけで</span><span class="nw">判定しています。</span><br>保険は安ければいいわけではなく、<br><span class="nw">必要な保障が足りているかは</span><span class="nw">別の確認が必要です。</span>';
+const advList=a=>a&&a.length?`<ul class="advs">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
 function showResult(){
   const r=judge(),C=CONFIG,isTop=r.band===C.bands[0];
   const hk=r.items.find(i=>i.id==='hoken');
@@ -441,20 +565,32 @@ function showResult(){
   h+=r.items.map(i=>`<div class="card">
     <div class="ih"><h3>${i.name}</h3>${stars(i.star)}</div>
     <span class="lv">${C.starWord[i.star]}</span>
-    <div class="nums">
-      <div>いま：<b>月${yen(i.now)}</b></div>
-      ${i.base?`<div>目安：${i.base}</div>`:''}
-      ${i.save>0?`<div class="hit">見直せるかも：<b>月${yen(i.save)}</b></div>`:''}
-    </div>
-    <p class="adv">${i.adv}</p>
-    ${i.id==='hoken'?`<p class="memo">${HOKEN_NOTE}</p>`:''}
+    <div class="nums">${i.rows.map(x=>`<div>${x}</div>`).join('')}${i.save>0?`<div class="hit">見直せるかも：<b>月${yen(i.save)}</b></div>`:''}</div>
+    ${advList(i.advs)}
+    ${i.memo?`<p class="memo">${i.memo}</p>`:''}
   </div>`).join('');
+
+  h+=`<h2 class="sec">そのほかの固定費</h2><p>スコアには入れず、見直しのヒントだけお伝えします</p>`;
   h+=r.cons.map(c=>`<div class="card">
-    <div class="ih"><h3>${c.name}</h3><span class="cons">相談で確認</span></div>
-    <div class="nums"><div>いま：<b>月${yen(c.now)}</b></div></div>
-    <p class="adv">${c.adv}<br>相談で見直せる可能性があります。</p>
-    <p class="memo">※今回のスコアと見直し額の計算には入れていません。</p>
+    <div class="ih"><h3>${c.name}</h3><span class="cons">${c.tag||'相談で確認'}</span></div>
+    <div class="nums">${c.rows.map(x=>`<div>${x}</div>`).join('')}</div>
+    ${c.big||''}
+    ${advList(c.advs)}
+    ${c.memo?`<p class="memo">${c.memo}</p>`:''}
   </div>`).join('');
+
+  /* 手取りの使い方の目安 */
+  const hp=C.money.housePct,fp=C.money.futurePct;
+  h+=`<div class="card"><div class="ih"><h3>手取りの使い方の目安</h3></div>
+    <div class="ratio">
+      <div><span>住まい＋水道光熱費</span><b>${hp*100}%${r.inc?`<small>月${yen(R(r.inc*hp))}</small>`:''}</b></div>
+      <div><span>貯金・投資など<br>将来のためのお金</span><b>${fp*100}%${r.inc?`<small>月${yen(R(r.inc*fp))}</small>`:''}</b></div>
+    </div>
+    <p class="adv" style="margin:12px 0 0;font-size:15px">固定費を整えて生まれたゆとりを、将来のためのお金にまわしていきましょう。</p></div>`;
+
+  if(r.unk.length)h+=`<div class="card unk"><div class="ih"><h3>分からなかったところ</h3></div>
+    ${advList(r.unk)}
+    <p style="margin:10px 0 0;font-size:15px">分からないところこそ、見直しのチャンスです。LINEでいっしょに確認しましょう。</p></div>`;
 
   h+=`<p class="msg"><span class="nw">今の幸せを削る我慢・節約は</span><span class="nw">しなくていい。</span><br><span class="nw">固定費は一度見直せば</span><span class="nw">効果がずっと続く</span></p>
   <p class="caution">※金額は一般的な目安です。<br>実際の見直し額はご家庭の状況によって変わります。</p>`;
