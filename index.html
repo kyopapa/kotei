@@ -6,6 +6,16 @@
 <title>固定費 かんたん見直しチェック｜きょうパパ</title>
 <meta name="description" content="毎月の固定費を入れるだけで、どこを・いくら見直せそうかがわかる。子育て世帯向け・約5分・ログイン不要。">
 <meta name="theme-color" content="#1B2A4A">
+<!-- LINEやSNSでリンクを送ったときのカード表示 -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kyopapa.github.io/kotei/">
+<meta property="og:title" content="固定費 かんたん見直しチェック｜きょうパパ">
+<meta property="og:description" content="毎月の固定費を入れるだけで、どこを・いくら見直せそうかがわかる。子育て世帯向け・約5分・登録なし。">
+<meta property="og:image" content="https://kyopapa.github.io/kotei/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="きょうパパ｜家計管理ママの為の子育てFP">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Google Analytics（年末調整・ふるさと納税ツールと同じID。変えるときは下の2か所の G-4MTCNYPDV2 を差し替え） -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MTCNYPDV2"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4MTCNYPDV2');</script>
@@ -155,6 +165,18 @@ select{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:1
 .hk{margin:22px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
 .hk p.k{font-weight:500}
 .retry{margin:22px 0 0}
+.copy{margin:16px 0 0;min-height:50px;font-size:16px}
+.ten{margin:4px 0 0;font-size:15px;color:var(--sub)}
+.todo{border:1px solid var(--gold)}
+.todo ol{margin:10px 0 0;padding-left:1.4em}
+.todo li{margin:6px 0;font-size:16px;line-height:1.7}
+.todo li::marker{color:var(--gold);font-weight:700}
+.dt{margin:12px 0 0;border:1px solid var(--line);border-radius:10px}
+.dt summary{cursor:pointer;padding:12px 14px;font-size:15px;font-weight:700;color:var(--gold);list-style-position:inside}
+.dt>div{padding:0 14px 12px;font-size:14px;line-height:1.8}
+.dt p{margin:8px 0}
+.dt .advs li{font-size:14px}
+.hit b{color:var(--gold)}
 
 /* フッター */
 .foot{margin-top:34px;padding:22px 0 40px;border-top:1px solid var(--line)}
@@ -243,6 +265,10 @@ const CONFIG={
   /* 電気・ガス：住んでいる県の平均（参考値）を超えた分×rate を見直せるかも額に加算
      参考値なので★1にはしない（超えていれば★2、範囲内なら★3） */
   energy:{rate:0.3},
+  /* 車（スコア・見直し額の合計には入れない）
+     netRatio：代理店型→ネット型にすると、同じ補償でも保険料がこのくらいになる目安（2/3）
+     depreciation：車の価値が1年で下がる割合の目安（車両保険の説明に使う） */
+  car:{netRatio:2/3,depreciation:0.2},
   /* 住まい：住まい＋水道光熱費は手取りの housePct、将来のためのお金は手取りの futurePct が目安（スコアには入れない） */
   money:{housePct:0.25,futurePct:0.30},
   /* ★ごとの減点（100点から引く） */
@@ -295,10 +321,10 @@ $('fl').href=CONFIG.line.friend;
 const fresh=()=>({
   adults:2,kids:1,pref:'',
   tel:{amt:'',carrier:'',phones:null,net:'yes'},
-  hoken:{amt:'',per:'m',count:'',none:false,sav:'',savPer:'m',savKnow:'',unk:'',unkPer:'m'},
+  hoken:{amt:'',per:'m',count:'',none:false,sav:'',savPer:'m',savBack:'',unk:'',unkPer:'m'},
   sub:{amt:'',count:'',unused:'',none:false},
   energy:{amt:'',gas:'',water:''},
-  car:{none:false,keep:'',ins:'',insPer:'y',vehicle:'',kind:'',years:'',cond:''},
+  car:{none:false,keep:'',ins:'',insPer:'y',channel:'',vehicle:'',kind:'',years:'',loan:'',cash:'',cond:''},
   edu:{amt:''},
   house:{type:'',amt:'',rateType:'',rate:'',income:''}
 });
@@ -327,6 +353,7 @@ const STEPS=[
  html:()=>`<div class="blk">${stepper('adults','大人','人')}${stepper('kids','子ども','人')}</div>`+prefSel(),
  ok:()=>!!S.pref},
 {id:'tel',t:'<span class="nw">通信費は</span><span class="nw">月にいくらくらい？</span>',s:'家族みんなのスマホ代と、おうちのネット回線の合計です。',
+ h:'スマホ会社のアプリやWeb明細、ネット回線の請求書で確認できます。',
  html:()=>amtF('tel.amt','スマホ＋ネット回線の合計','スマホ本体の分割払いは除いた金額で。だいたいでOKです','15,000')
   +choice('tel.carrier','おもに使っているスマホの会社は？',[
     ['major','大手','ドコモ・au・ソフトバンク'],
@@ -336,41 +363,53 @@ const STEPS=[
   +choice('tel.net','おうちのネット回線（光など）は？',[['yes','ある'],['no','ない']],'two'),
  ok:()=>filled('tel.amt')&&!!S.tel.carrier},
 {id:'hoken1',t:'<span class="nw">保障の保険は</span><span class="nw">いくらくらい？</span>',s:'死亡・医療・がんなど、もしものときに備える保険です。学資保険や個人年金など「貯める保険」は次の画面で聞きます。',
+ h:'保険証券や、秋ごろに届く「生命保険料控除証明書」で確認できます。',
  html:()=>amtF('hoken.amt','保障の保険の合計','家族の分をまとめて。だいたいでOKです','15,000','hoken.per')
   +choice('hoken.count','入っている保険の数は？',COUNT,'five')
   +`<p class="tip">どの種類か分からない保険は、ここには入れずに<b>次の画面の「分からない保険」</b>に入れてください。</p>`
   +skipBtn('hoken.none','保障の保険には入っていない'),
  ok:()=>S.hoken.none||(filled('hoken.amt')&&!!S.hoken.count)},
 {id:'hoken2',t:'<span class="nw">貯める保険・</span><span class="nw">分からない保険は</span><span class="nw">ありますか？</span>',s:'ない場合は、空欄のまま「次へ」でOKです。',
+ h:'保険証券や「生命保険料控除証明書」で確認できます。戻ってくる金額は、保険証券や毎年届くお知らせに書いてあることが多いです。',
  html:()=>amtF('hoken.sav','貯める保険の合計','学資保険・個人年金保険・変額保険・終身保険・外貨建て保険など','10,000','hoken.savPer')
-  +(mon('hoken.sav','hoken.savPer')>0?choice('hoken.savKnow','いつまで払うか・いくら戻ってくるか、だいたい分かりますか？',YN,'two'):'')
+  +(mon('hoken.sav','hoken.savPer')>0?choice('hoken.savBack','最後まで続けたとき、払ったお金に対していくら戻ってきますか？',[['less','払ったお金より少ない'],['same','ほぼ同じ'],['more','払ったお金より多い'],['unk','分からない']],'two'):'')
   +amtF('hoken.unk','どの種類か分からない保険の合計','入っているけれど中身がよく分からない保険は、ここへ','5,000','hoken.unkPer'),
- ok:()=>mon('hoken.sav','hoken.savPer')===0||!!S.hoken.savKnow},
+ ok:()=>mon('hoken.sav','hoken.savPer')===0||!!S.hoken.savBack},
 {id:'sub',t:'<span class="nw">サブスクは</span><span class="nw">月にいくらくらい？</span>',s:'動画・音楽・アプリ・読み放題など、毎月払っているものの合計です。年払いのものは12で割って足してください。',
+ h:'クレジットカードの明細や、スマホの設定・アプリストアの「サブスクリプション（定期購入）」で確認できます。',
  html:()=>amtF('sub.amt','サブスクの合計','だいたいでOKです','3,000')
   +choice('sub.count','いくつ使っていますか？',COUNT,'five')
   +choice('sub.unused','最近あまり使っていないものはありますか？',[['yes','ある'],['no','ない']],'two')
   +skipBtn('sub.none','サブスクは使っていない'),
  ok:()=>S.sub.none||(filled('sub.amt')&&!!S.sub.count&&!!S.sub.unused)},
 {id:'energy',t:'<span class="nw">電気・ガス・水道は</span><span class="nw">月にいくらくらい？</span>',s:'季節で変わるので、1年のだいたいの平均で。分からなければ、夏と冬の請求のまん中くらいでOKです。',
+ h:'電力会社・ガス会社のアプリや、ポストに届く「検針票（使用量のお知らせ）」で確認できます。水道は水道局の検針票で。',
  html:()=>amtF('energy.amt','電気代＋ガス代の合計','灯油代は入れなくてOKです','18,000')
   +choice('energy.gas','おうちのガスは？',[['city','都市ガス'],['lp','プロパンガス'],['none','オール電化']],'three')
   +amtF('energy.water','水道代','2か月に1回の請求なら、半分にした金額で。分からなければ空欄でOK','5,000'),
  ok:()=>filled('energy.amt')&&!!S.energy.gas},
 {id:'car',t:'<span class="nw">車にかかるお金を</span><span class="nw">教えてください</span>',s:'車がない場合はとばしてOKです。2台以上ある場合は合計で。',
+ h:'自動車保険の金額や入り方は、保険証券や更新のお知らせ（はがき・メール）で確認できます。',
  html:()=>skipBtn('car.none','車は持っていない（とばす）')
   +amtF('car.keep','ローン・駐車場・ガソリン代の合計','毎月かかる維持費です','20,000')
   +amtF('car.ins','自動車保険','年払いの方は「年額で入れる」を選ぶと、自動で12で割ります','60,000','car.insPer')
-  +choice('car.vehicle','自動車保険に「車両保険」はついていますか？',[['yes','あり'],['no','なし'],['unk','分からない']],'three')
-  +choice('car.kind','車の種類は？',[['kei','軽自動車'],['std','普通車'],['big','ミニバン・SUV']],'three')
-  +choice('car.years','その車に乗って何年くらい？',[['lt5','5年未満'],['5to10','5〜10年'],['10plus','10年以上']],'three')
-  +choice('car.cond','運転する人の範囲や年齢の条件を、最近見直しましたか？',[['yes','はい'],['no','いいえ'],['unk','分からない']],'three')
+  +choice('car.channel','自動車保険の入り方は？',[['agent','代理店・ディーラー','担当の人を通して入った'],['net','ネット型','自分でネットや電話で申し込んだ'],['unk','分からない']])
   +`<p class="tip">このほかに、車検（ふつうは2年ごと）や自動車税（毎年5月ごろ）、タイヤ交換などの費用もかかります。今回は入れなくてOKです。</p>`,
- ok:()=>S.car.none||(filled('car.keep')&&filled('car.ins')&&!!S.car.vehicle&&!!S.car.kind&&!!S.car.years&&!!S.car.cond)},
+ ok:()=>S.car.none||(filled('car.keep')&&filled('car.ins')&&!!S.car.channel)},
+{id:'car2',t:'<span class="nw">車と車両保険について</span><span class="nw">教えてください</span>',s:'車両保険（自分の車の修理や買い替えのための保険）が必要かどうかを見ます。',show:()=>!S.car.none,
+ h:'車両保険がついているか、運転する人の条件は、保険証券に書いてあります。',
+ html:()=>choice('car.vehicle','自動車保険に「車両保険」はついていますか？',[['yes','あり'],['no','なし'],['unk','分からない']],'three')
+  +choice('car.kind','車の種類は？',[['kei','軽自動車'],['std','普通車・ミニバン'],['lux','高級車・外車']],'three')
+  +choice('car.years','その車に乗って何年くらい？',[['lt3','3年未満'],['3to7','3〜7年'],['7plus','7年以上']],'three')
+  +choice('car.loan','車のローンは残っていますか？',[['yes','残っている'],['no','ない・終わった']],'two')
+  +choice('car.cash','事故で車が使えなくなったとき、修理や買い替えのお金をすぐに出せますか？',[['yes','出せる'],['no','出せない']],'two')
+  +choice('car.cond','運転する人の範囲や年齢の条件を、最近見直しましたか？',[['yes','はい'],['no','いいえ'],['unk','分からない']],'three'),
+ ok:()=>!!S.car.vehicle&&!!S.car.kind&&!!S.car.years&&!!S.car.loan&&!!S.car.cash&&!!S.car.cond},
 {id:'edu',t:'<span class="nw">教育費・習い事は</span><span class="nw">月にいくらくらい？</span>',s:'学校・保育料・塾・習い事などの合計です。分からなければ空欄でOKです。',show:()=>S.kids>0,
  html:()=>amtF('edu.amt','教育費・習い事の合計','今回は見直しの対象にはしません。全体を知るために使います','20,000'),
  ok:()=>true},
 {id:'house',t:'<span class="nw">住まいのお金と、</span><span class="nw">手取りを教えてください</span>',s:'住まい＋水道光熱費は手取りの25%、貯金や投資など将来のためのお金は手取りの30%が目安です。',
+ h:'住宅ローンの金利は「返済予定表」で、手取りは給与明細の「差引支給額」で確認できます。',
  html:()=>choice('house.type','住まいは？',[['rent','家賃'],['loan','住宅ローン'],['none','なし','持ち家・実家など']],'three')
   +(S.house.type==='none'||!S.house.type?'':amtF('house.amt',S.house.type==='loan'?'住宅ローンの毎月の返済額':'毎月の家賃（管理費・共益費込み）','ボーナス払いがある場合は、月にならした金額でOKです','80,000'))
   +(S.house.type==='loan'?choice('house.rateType','金利のタイプは？<small>10年固定など、期間のあるものは「固定」で</small>',[['var','変動'],['fix','固定'],['unk','分からない']],'three')
@@ -392,6 +431,7 @@ function render(){
   if(!top&&!res){
     if(A[step-1].id==='tel'&&S.tel.phones==null)S.tel.phones=Math.min(S.adults,LIM['tel.phones'][1]);
     drawQ();
+    ev('view_step',{step_no:step,step_id:A[step-1].id}); /* どの質問でやめたかを見るため */
     $('cnt').textContent=`質問 ${step} / ${N}`;
     $('next').textContent=step===N?'結果を見る':'次へ';
   }
@@ -401,7 +441,7 @@ function render(){
 const cur=()=>ACT()[step-1];
 function drawQ(){
   const st=cur();
-  $('q').innerHTML=`<div class="qh"><h2>${st.t}</h2><p>${st.s}</p></div>${st.html()}<div class="gap"></div>`;
+  $('q').innerHTML=`<div class="qh"><h2>${st.t}</h2><p>${st.s}</p></div>${st.html()}${st.h?`<p class="tip"><b>どこを見ればいい？</b><br>${st.h}</p>`:''}<div class="gap"></div>`;
   upd();
 }
 const upd=()=>{const st=cur();if(st)$('next').disabled=!st.ok();};
@@ -439,7 +479,7 @@ document.addEventListener('mousedown',closeKb);
 
 /* ===== 判定 ===== */
 function judge(){
-  const C=CONFIG,items=[],unk=[],area=C.area[S.pref]||C.area['全国'];
+  const C=CONFIG,items=[],unk=[],act=[],area=C.area[S.pref]||C.area['全国'];
   const areaName=S.pref==='全国'||!S.pref?'全国平均':`${S.pref}（${area[0]}）の平均`;
 
   /* 通信費 */
@@ -450,6 +490,7 @@ function judge(){
      :t.carrier==='major'?'同じ会社のサブブランドや格安SIMに変えるだけで、ぐっと下がるかも。'
      :t.carrier==='sub'?'データの使い方に合ったプランになっているか、ネット回線とのセット割も見てみませんか？'
      :'スマホのプランは安め。ネット回線の料金や、使っていないオプションを見てみませんか？';
+   if(star<3)act.push([3,t.carrier==='major'?'スマホのプランを、サブブランドや格安SIMと比べてみる':'スマホとネット回線のプランを見直してみる']);
    items.push({id:'tel',name:'通信費',star,save:star===3?0:R(diff),
      rows:[`いま：<b>月${yen(t.amt)}</b>`,`目安：月${yen(base)}（スマホ${t.phones}台${t.net==='yes'?'＋ネット回線':''}）`],advs:[adv]});}
 
@@ -459,7 +500,15 @@ function judge(){
    if(prot>base){f.push('over');adv.push('保障の保険が目安より多めかも。保障の大きさが今の家族に合っているか見てみませんか？');}
    if(!h.none&&Number(h.count)>=C.hoken.many){f.push('many');adv.push('保障が重なっているものがあるかも。まとめると保険料が下がることがあります。');}
    if(uk>0){f.push('unk');adv.push('どの種類か分からない保険は、見直しのいちばんの候補。中身を整理するだけでムダが見つかるかも。');unk.push(`どの種類か分からない保険（月${yen(uk)}）`);}
-   if(sav>0&&h.savKnow==='no'){f.push('savunk');adv.push('貯める保険は、いつまで払って、いくら戻ってくるかを確認しておくと安心です。');unk.push('貯める保険の中身（いつまで払うか・いくら戻ってくるか）');}
+   if(sav>0){
+     if(h.savBack==='unk'){f.push('sav');adv.push('貯める保険は、最後にいくら戻ってくるか、「1年あたりどれくらい増えるか」を一度確認してみませんか？');unk.push('貯める保険で、最後にいくら戻ってくるか');}
+     else if(h.savBack==='less'){f.push('sav');adv.push('最後まで続けても払ったお金より少ないなら、保障つきのタイプかも。貯めることが目的なら、ほかの方法と比べてみませんか？');}
+     else if(h.savBack==='same'){f.push('sav');adv.push('最後まで続けてもほぼ同じなら、お金はほとんど増えていないかも。増え方をほかの方法と比べてみる価値があります。');}
+     else adv.push('貯める保険は増えるタイプ。「1年あたりどれくらい増えるか」がほかの方法と比べてどうかも、確認しておくと安心です。');
+   }
+   if(uk>0)act.push([2,'保険証券を1か所に集めて、どの種類の保険か確かめる']);
+   if(sav>0&&h.savBack!=='more')act.push([6,'貯める保険の「最後にいくら戻るか」を確認する']);
+   if(f.includes('over')||f.includes('many'))act.push([7,'保障の保険に、重なっているものがないか見てみる']);
    let star,save=0;
    if(prot===0&&sav===0&&uk===0){star=2;adv.push('保険に入っていない場合は、もしものときの備えが足りているか、一度たしかめてみませんか？');}
    else{
@@ -474,12 +523,12 @@ function judge(){
    if(uk>0)rows.push(`分からない保険：<b>月${yen(uk)}</b>（見直しの候補）`);
    items.push({id:'hoken',name:'保険',star,save,rows,advs:adv,
      memo:'<span class="nw">※このスコアは「金額」だけで</span><span class="nw">判定しています。</span><br>保険は安ければいいわけではなく、<br><span class="nw">必要な保障が足りているかは</span><span class="nw">別の確認が必要です。</span>'
-       +(sav>0?'<br><br>※貯める保険は、途中でやめると払ったお金より戻りが少なくなることがあります。やめる前に一度ご相談ください。':'')});}
+       +(sav>0?'<br><br>※貯める保険は、途中でやめると払ったお金より戻りが少ないことがあります。ただ、増え方がゆるやかなまま続けると、ほかの方法との差が年々大きくなることも。続けるかどうかは、「1年あたりどれくらい増えるか」を比べて決めるのがおすすめです。':'')});}
 
   /* サブスク */
   {const s=S.sub;let star=3,save=0,adv;
    if(s.none)adv='サブスクはなし。すっきりしていて、いい感じです。';
-   else if(s.unused==='yes'){save=R(s.amt*C.sub.rate);star=s.amt>=C.sub.star1Amount?1:2;adv='最近使っていないものを解約するだけで、来月からすぐに効果が出るかも。';}
+   else if(s.unused==='yes'){act.push([1,'使っていないサブスクを1つ解約する']);save=R(s.amt*C.sub.rate);star=s.amt>=C.sub.star1Amount?1:2;adv='最近使っていないものを解約するだけで、来月からすぐに効果が出るかも。';}
    else if(Number(s.count)>=C.sub.many){star=2;adv='件数が多めかも。似たサービスがかぶっていないか見てみませんか？';}
    else adv='ちゃんと使えていて、いい感じです。年に1回ほど見直すと安心です。';
    items.push({id:'sub',name:'サブスク',star,save,rows:[`いま：<b>月${yen(s.none?0:s.amt)}</b>`],advs:[adv]});}
@@ -488,6 +537,8 @@ function judge(){
   {const e=S.energy,base=area[1]+area[2],over=e.amt-base,adv=[];let star=3,save=0;
    if(over>0){star=2;save=R(over*C.energy.rate);adv.push('参考値より多めかも。電気・ガスの会社や料金プランを切りかえると下がることがあります。');}
    else adv.push('参考値の範囲におさまっています。いい感じです。');
+   if(over>0)act.push([8,'電気・ガスの料金プランを比べてみる']);
+   if(e.gas==='lp')act.push([6,'プロパンガスの料金を、ほかのガス会社と比べてみる']);
    if(e.gas==='lp')adv.push('プロパンガスは、ガス会社によって料金の差が大きいもの。ほかの会社と比べてみると下がることがあります。');
    const rows=[`いま：<b>月${yen(e.amt)}</b>（電気＋ガス）`,`参考値：月${yen(base)}（${areaName}）`];
    if(filled('energy.water'))rows.push(`水道代：<b>月${yen(e.water)}</b>（参考値 月${yen(area[3])}）`);
@@ -517,7 +568,7 @@ function judge(){
    if(H.type==='loan'){
      const RT={var:'変動',fix:'固定',unk:'分からない'},RR={lt05:'0.5%未満','05to1':'0.5〜1%','1to15':'1〜1.5%',ge15:'1.5%以上',unk:'分からない'};
      rows.push(`金利：${RT[H.rateType]}・${RR[H.rate]}`);
-     if(H.rateType==='unk'||H.rate==='unk'){unk.push('住宅ローンの金利');adv.push('まずは返済予定表などで、今の金利を確認してみましょう。');}
+     if(H.rateType==='unk'||H.rate==='unk'){act.push([3,'返済予定表で、住宅ローンの金利を確認する']);unk.push('住宅ローンの金利');adv.push('まずは返済予定表などで、今の金利を確認してみましょう。');}
      if(H.rateType==='var')adv.push('変動金利は、金利が上がると返済額が増えることも。今のうちに備え方を確認しておくと安心です。');
      adv.push('金利や残りの期間によっては、ほかの銀行のローンに乗りかえる（借り換え）ことで、返済の総額が下がる場合があります。');
    }
@@ -525,19 +576,44 @@ function judge(){
    cons.push({name:'住まい',rows,big,advs:adv,memo:'※住まいのお金は、すぐに変えにくいものなので、今回のスコアと見直し額の計算には入れていません。'});}
   /* 車 */
   if(!S.car.none){const c=S.car,ins=mon('car.ins','car.insPer'),adv=[];
-   const KIND={kei:'軽自動車',std:'普通車',big:'ミニバン・SUV'},YRS={lt5:'5年未満','5to10':'5〜10年','10plus':'10年以上'},VEH={yes:'あり',no:'なし',unk:'分からない'};
-   if(c.vehicle==='yes'&&c.years==='10plus')adv.push('乗って10年以上の車に車両保険がついているなら、外すと保険料が下がるかも。');
-   else if(c.vehicle==='yes'&&c.years==='5to10')adv.push('車の価値が下がってきたら、車両保険を見直すタイミングです。');
-   if(c.vehicle==='unk'){unk.push('自動車保険に車両保険がついているか');adv.push('保険証券で、車両保険がついているか確認してみましょう。');}
+   const KIND={kei:'軽自動車',std:'普通車・ミニバン',lux:'高級車・外車'},YRS={lt3:'3年未満','3to7':'3〜7年','7plus':'7年以上'},VEH={yes:'あり',no:'なし',unk:'分からない'};
+   /* 車両保険が必要な人：ローン中／新しい車・高級車・外車／修理や買い替えのお金をすぐ出せない */
+   const need=[];
+   if(c.loan==='yes')need.push('ローンを払っている途中');
+   if(c.kind==='lux')need.push('高級車・外車');
+   else if(c.years==='lt3')need.push('新しい車');
+   if(c.cash==='no')need.push('修理や買い替えのお金をすぐに出せない');
+   const rows=[`維持費（ローン・駐車場・ガソリン）：<b>月${yen(c.keep)}</b>`,`自動車保険：<b>月${yen(ins)}</b>${c.insPer==='y'?`（年${yen(c.ins)}を12で割った金額）`:''}`,`${KIND[c.kind]}・乗って${YRS[c.years]}・車両保険 ${VEH[c.vehicle]}`];
+   if(c.vehicle==='yes'&&!need.length){adv.push('ローンがなく、修理や買い替えのお金も出せるなら、車両保険は外せるかも。保険料がぐっと下がります。');act.push([5,'車両保険を外せないか、保険会社に見積もりをとる']);}
+   else if(c.vehicle==='yes')adv.push(`今は「${need.join('」「')}」にあてはまるので、車両保険があると安心です。ローンが終わったときや、貯金ができたときが外すかどうか考えるタイミングです。`);
+   else if(c.vehicle==='no'&&c.cash==='no')adv.push('車両保険がないので、事故のときの修理や買い替えのお金を少しずつ準備しておくと安心です。');
+   if(c.vehicle==='unk'){unk.push('自動車保険に車両保険がついているか');adv.push('保険証券で、車両保険がついているか確認してみましょう。');act.push([2,'保険証券で、車両保険がついているか確認する']);}
+   if(c.channel==='agent'){const cut=R(ins*(1-C.car.netRatio));rows.push(`<span class="hit">ネット型にすると：<b>月${yen(cut)}くらい下がるかも</b>（目安）</span>`);adv.push('ネット型の自動車保険に切りかえるだけで、同じ補償でも保険料が3分の2くらいになることが多いです。');act.push([4,'自動車保険をネット型で見積もってみる']);}
+   if(c.channel==='unk'){unk.push('自動車保険の入り方（代理店かネット型か）');adv.push('保険証券で、どこで入った保険か確認してみましょう。ネット型にすると安くなることが多いです。');}
    if(c.cond!=='yes'){adv.push('運転する人の範囲や年齢の条件を今の家族に合わせると、保険料が下がることがあります。');if(c.cond==='unk')unk.push('自動車保険の運転する人の条件');}
    if(c.insPer==='m')adv.push('自動車保険は、年払いにすると月払いより割安になることがあります。');
    if(!adv.length)adv.push('自動車保険は、車の種類や車両保険の有無で大きく変わります。更新のときに条件を見直すと安心です。');
-   cons.push({name:'車',rows:[`維持費（ローン・駐車場・ガソリン）：<b>月${yen(c.keep)}</b>`,`自動車保険：<b>月${yen(ins)}</b>${c.insPer==='y'?`（年${yen(c.ins)}を12で割った金額）`:''}`,`${KIND[c.kind]}・乗って${YRS[c.years]}・車両保険 ${VEH[c.vehicle]}`],advs:adv,
-     memo:'※このほかに、車検（ふつうは2年ごと）や自動車税（毎年5月ごろ）、タイヤ交換などの費用もかかります。車のお金は今回のスコアと見直し額の計算には入れていません。'});}
+   const d=C.car.depreciation,v=n=>Math.round(300*Math.pow(1-d,n)/10)*10;
+   const extra=`<details class="dt"><summary>車両保険の考え方</summary><div>
+     <p>車両保険は、基本的には「なくていい」保険です。ただし、<b>ローンを払っている途中</b>・<b>新車や高級車・外車</b>・<b>事故のあと修理や買い替えのお金をすぐに出せない</b>人には必要です。</p>
+     <p>それ以外の人にいらない理由は3つ。</p>
+     <ul class="advs">
+       <li><b>使える場面が少ない</b>：相手がいる事故なら、相手の過失の分は相手の保険から出ます。自分の負担は自分の過失の分だけです。</li>
+       <li><b>使うと保険料が上がる</b>：等級が下がり、翌年から数年間保険料が上がります。修理費と比べると、自分で払ったほうがトータルで安くなることがほとんどです。</li>
+       <li><b>古い車は受け取れる額が小さい</b>：車の価値は1年に約${Math.round(d*100)}%ずつ下がると言われます（例：300万円の新車 → 3年後 約${v(3)}万円、5年後 約${v(5)}万円、10年後 約${v(10)}万円）。古い車だと修理費が全額出ないことも多いです。</li>
+     </ul>
+     <p><b>勘違いしやすい点</b>：相手の車や物への補償は「対物賠償」から出ます。車両保険は「自分の車」のためだけの保険なので、外しても相手への補償はなくなりません。</p>
+     <p>車両保険をつけて得られるのは、「急な出費への安心感」くらいです。</p>
+   </div></details>`;
+   cons.push({name:'車',rows,advs:adv,extra,
+     memo:'※このほかに、車検（ふつうは2年ごと）や自動車税（毎年5月ごろ）、タイヤ交換などの費用もかかります。車のお金は今回のスコアと見直し額の合計には入れていません。'});}
   /* 教育費・習い事 */
   if(S.kids>0&&filled('edu.amt')&&S.edu.amt>0)cons.push({name:'教育費・習い事',tag:'今回は対象外',rows:[`いま：<b>月${yen(S.edu.amt)}</b>`],advs:['子どもの今の楽しみや成長につながるお金なので、今回は見直しの対象にしていません。将来の教育資金の準備は、相談でいっしょに考えられます。']});
 
-  return {items,cons,unk,score,band,month,year:month*12,inc};
+  /* まずやること：かんたんな順に3つ */
+  const todo=[...new Map(act.sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x])).values()].slice(0,3).map(x=>x[1]);
+  if(!todo.length)todo.push('今の固定費をキープ。1年に1回、このチェックをしてみる');
+  return {items,cons,unk,todo,score,band,month,year:month*12,inc,areaName};
 }
 
 /* ===== 結果画面 ===== */
@@ -558,8 +634,10 @@ function showResult(){
   </div>`;
 
   h+=r.month>0
-    ?`<div class="card save fade"><p class="k">見直せるかも</p><p class="m">月 ${yen(r.month)}</p><p class="y">年 ${yen(r.year)}</p></div>`
+    ?`<div class="card save fade"><p class="k">見直せるかも</p><p class="m">月 ${yen(r.month)}</p><p class="y">年 ${yen(r.year)}</p><p class="ten">10年続くと ${yen(r.year*10)}</p></div>`
     :`<div class="card save fade"><p class="t"><span class="nw">大きく見直すところは</span><span class="nw">見つかりませんでした。</span><br><span class="nw">今の形をキープしていきましょう。</span></p></div>`;
+
+  h+=`<div class="card todo fade"><div class="ih"><h3>まずやること3つ</h3></div><ol>${r.todo.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 
   h+=`<h2 class="sec">項目ごとの見直しポイント</h2><p>見直し効果の大きい順に並べています</p>`;
   h+=r.items.map(i=>`<div class="card">
@@ -576,6 +654,7 @@ function showResult(){
     <div class="nums">${c.rows.map(x=>`<div>${x}</div>`).join('')}</div>
     ${c.big||''}
     ${advList(c.advs)}
+    ${c.extra||''}
     ${c.memo?`<p class="memo">${c.memo}</p>`:''}
   </div>`).join('');
 
@@ -599,11 +678,17 @@ function showResult(){
     <a class="btn" href="${C.line.consult}" target="_blank" rel="noopener" data-ev="click_line_consult">LINEで家計相談（初回無料）</a>
     <p class="smallt">理想の固定費をめざす方法をお伝えします</p>
     <p class="hint">LINEで<b>「家計相談」</b>と送ってください</p>
+    <button class="btn ghost copy" id="copy" type="button">結果をコピーする</button>
+    <p class="smallt" id="copied">コピーした結果をLINEのトークに貼り付けると、<br>相談がスムーズです</p>
     ${showHoken?`<div class="hk">
       <p class="k">${isTop?'保障内容のチェックで、本当の安心をめざしましょう':'保険の中身が今の家族に合っているか、いっしょに確認してみませんか？'}</p>
       <a class="btn out" href="${C.line.hoken}" target="_blank" rel="noopener" data-ev="click_line_hoken">LINEで保険チェック</a>
       <p class="hint">LINEで<b>「保険チェック」</b>と送ってください</p>
     </div>`:''}
+    <div class="hk">
+      <p class="k">ママ友にも教えてあげませんか？</p>
+      <a class="btn out" id="share" href="#" target="_blank" rel="noopener" data-ev="click_share">LINEでこのチェックを教える</a>
+    </div>
     <button class="btn ghost retry" id="retry" type="button">もう一度チェックする</button>
   </div>`;
 
@@ -611,7 +696,23 @@ function showResult(){
   /* 該当する帯をふわっとゴールドに */
   setTimeout(()=>{const t=$('result').querySelector('.seg.tgt');if(t)t.classList.add('on');},250);
   $('retry').addEventListener('click',()=>{ev('retry_check');S=fresh();completed=false;step=0;render();});
+  $('share').href='https://line.me/R/share?text='+encodeURIComponent(SHARE_TEXT);
+  $('copy').addEventListener('click',()=>{copyText(resultText(r));ev('copy_result');$('copied').textContent='コピーしました！LINEのトークに貼り付けてください';});
 }
+const SHARE_TEXT='固定費のムダがわかるチェック、やってみたよ。約5分で、どこを・いくら見直せそうか教えてくれる！\nhttps://kyopapa.github.io/kotei/';
+const plain=s=>String(s).replace(/<br>/g,' ').replace(/<[^>]+>/g,'');
+function resultText(r){
+  const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  const L=['【固定費かんたん見直しチェックの結果】',`スコア：${r.band.label}（${r.band.name}）`,`見直せるかも：月${yen(r.month)}／年${yen(r.year)}`,''];
+  r.items.forEach(i=>{L.push(`■${i.name} ${st(i.star)}`);i.rows.forEach(x=>L.push('・'+plain(x)));});
+  r.cons.forEach(c=>{L.push(`■${c.name}`);c.rows.forEach(x=>L.push('・'+plain(x)));if(c.big)L.push('・'+plain(c.big).replace(/\s+/g,' ').trim());});
+  if(r.unk.length){L.push('','■分からなかったところ');r.unk.forEach(x=>L.push('・'+x));}
+  return L.join('\n');
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));}else fallbackCopy(t);
+}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(_){}a.remove();}
 
 /* LINEボタンのクリック計測 */
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-ev]');if(l)ev(l.dataset.ev);});
