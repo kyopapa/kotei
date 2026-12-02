@@ -166,6 +166,33 @@ select{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:1
 .hk p.k{font-weight:500}
 .retry{margin:22px 0 0}
 .copy{margin:16px 0 0;min-height:50px;font-size:16px}
+.tot{margin:6px 0 4px;font-size:15px;color:var(--sub)}
+.tot b{color:var(--ink);font-size:18px}
+.bars{display:grid;gap:12px;margin-top:10px}
+.bl2{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.bl2 b{font-size:15px}
+.bl2 span:last-child{color:var(--sub);white-space:nowrap}
+.bl2 span:last-child b{color:var(--ink)}
+.trk{height:10px;background:var(--bg);border-radius:0 4px 4px 0}
+.trk i{display:block;height:100%;background:var(--gold);border-radius:0 4px 4px 0}
+.s3{margin:2px 0 4px;font-size:13px;color:var(--sub)}
+.g3 summary{display:flex;justify-content:space-between;align-items:center;list-style:none;color:var(--ink)}
+.g3 summary::-webkit-details-marker{display:none}
+.g3 summary .gn{font-size:16px}
+.g3 summary .gn::before{content:"＋";color:var(--gold);margin-right:8px;font-weight:700}
+.g3[open] summary .gn::before{content:"－"}
+.rt{margin:14px 0 0;font-size:15px;font-weight:700}
+.prof{display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 10px}
+.prof img{width:72px;height:72px;border-radius:50%;flex:none;border:2px solid var(--gold)}
+.prof b{display:block;font-size:18px}
+.prof span{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.pmsg{margin:0 0 14px;text-align:left;font-size:15px;line-height:1.8}
+.can{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 18px}
+.can p{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--gold)}
+.can ol{margin:0;padding-left:1.4em;font-size:15px;line-height:1.8}
+.others{margin:18px 0 0;text-align:center;font-size:14px}
+.others p{margin:0 0 4px;color:var(--sub);font-size:13px}
+.others a{display:block;padding:6px 0;font-weight:700}
 .ten{margin:4px 0 0;font-size:15px;color:var(--sub)}
 .todo{border:1px solid var(--gold)}
 .todo ol{margin:10px 0 0;padding-left:1.4em}
@@ -226,6 +253,10 @@ select{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:1
 <li>ページの使われ方（ボタンのクリックや結果の目安など）は、改善のためGoogleアナリティクスで計測しています。</li>
 </ul>
 <p class="brand">きょうパパ｜家計管理ママの為の子育てFP</p>
+<div class="others"><p>ほかのチェックもどうぞ</p>
+<a href="https://kyopapa.github.io/nencho/" target="_blank" rel="noopener" data-ev="click_other_tool">年末調整 書き方チェック →</a>
+<a href="https://kyopapa.github.io/furusato/" target="_blank" rel="noopener" data-ev="click_other_tool">ふるさと納税サイト診断 →</a>
+</div>
 <a class="fl" id="fl" href="https://lin.ee/QfqkvSd" target="_blank" rel="noopener">LINEで友だち追加する</a>
 </footer>
 
@@ -260,8 +291,8 @@ const CONFIG={
      ・貯める保険（学資・個人年金・変額・終身など）は見直し額に入れない */
   hoken:{adult:5000,child:2000,many:4,rate:0.2,unkRate:0.2},
   /* サブスク：使っていないものがある→合計×rate が見直せるかも額。合計が star1Amount 円以上なら★1、未満なら★2
-     使っていないものがない→件数が many 件以上なら★2、それ以外は★3 */
-  sub:{rate:0.3,star1Amount:3000,many:5},
+     使っていないものがない→★3 */
+  sub:{rate:0.3,star1Amount:3000},
   /* 電気・ガス：住んでいる県の平均（参考値）を超えた分×rate を見直せるかも額に加算
      参考値なので★1にはしない（超えていれば★2、範囲内なら★3） */
   energy:{rate:0.3},
@@ -378,10 +409,9 @@ const STEPS=[
 {id:'sub',t:'<span class="nw">サブスクは</span><span class="nw">月にいくらくらい？</span>',s:'動画・音楽・アプリ・読み放題など、毎月払っているものの合計です。年払いのものは12で割って足してください。',
  h:'クレジットカードの明細や、スマホの設定・アプリストアの「サブスクリプション（定期購入）」で確認できます。',
  html:()=>amtF('sub.amt','サブスクの合計','だいたいでOKです','3,000')
-  +choice('sub.count','いくつ使っていますか？',COUNT,'five')
   +choice('sub.unused','最近あまり使っていないものはありますか？',[['yes','ある'],['no','ない']],'two')
   +skipBtn('sub.none','サブスクは使っていない'),
- ok:()=>S.sub.none||(filled('sub.amt')&&!!S.sub.count&&!!S.sub.unused)},
+ ok:()=>S.sub.none||(filled('sub.amt')&&!!S.sub.unused)},
 {id:'energy',t:'<span class="nw">電気・ガス・水道は</span><span class="nw">月にいくらくらい？</span>',s:'季節で変わるので、1年のだいたいの平均で。分からなければ、夏と冬の請求のまん中くらいでOKです。',
  h:'電力会社・ガス会社のアプリや、ポストに届く「検針票（使用量のお知らせ）」で確認できます。水道は水道局の検針票で。',
  html:()=>amtF('energy.amt','電気代＋ガス代の合計','灯油代は入れなくてOKです','18,000')
@@ -529,7 +559,6 @@ function judge(){
   {const s=S.sub;let star=3,save=0,adv;
    if(s.none)adv='サブスクはなし。すっきりしていて、いい感じです。';
    else if(s.unused==='yes'){act.push([1,'使っていないサブスクを1つ解約する']);save=R(s.amt*C.sub.rate);star=s.amt>=C.sub.star1Amount?1:2;adv='最近使っていないものを解約するだけで、来月からすぐに効果が出るかも。';}
-   else if(Number(s.count)>=C.sub.many){star=2;adv='件数が多めかも。似たサービスがかぶっていないか見てみませんか？';}
    else adv='ちゃんと使えていて、いい感じです。年に1回ほど見直すと安心です。';
    items.push({id:'sub',name:'サブスク',star,save,rows:[`いま：<b>月${yen(s.none?0:s.amt)}</b>`],advs:[adv]});}
 
@@ -573,7 +602,7 @@ function judge(){
      adv.push('金利や残りの期間によっては、ほかの銀行のローンに乗りかえる（借り換え）ことで、返済の総額が下がる場合があります。');
    }
    if(H.type==='rent')adv.push('家賃はいちばん大きな固定費。更新のタイミングなどで、今の暮らしに合っているか考えてみませんか？');
-   cons.push({name:'住まい',rows,big,advs:adv,memo:'※住まいのお金は、すぐに変えにくいものなので、今回のスコアと見直し額の計算には入れていません。'});}
+   cons.push({name:'住まい',home:true,rows,big,advs:adv,memo:'※住まいのお金は、すぐに変えにくいものなので、今回のスコアと見直し額の計算には入れていません。'});}
   /* 車 */
   if(!S.car.none){const c=S.car,ins=mon('car.ins','car.insPer'),adv=[];
    const KIND={kei:'軽自動車',std:'普通車・ミニバン',lux:'高級車・外車'},YRS={lt3:'3年未満','3to7':'3〜7年','7plus':'7年以上'},VEH={yes:'あり',no:'なし',unk:'分からない'};
@@ -613,7 +642,18 @@ function judge(){
   /* まずやること：かんたんな順に3つ */
   const todo=[...new Map(act.sort((a,b)=>a[0]-b[0]).map(x=>[x[1],x])).values()].slice(0,3).map(x=>x[1]);
   if(!todo.length)todo.push('今の固定費をキープ。1年に1回、このチェックをしてみる');
-  return {items,cons,unk,todo,score,band,month,year:month*12,inc,areaName};
+  /* 固定費の内訳（グラフ用） */
+  const bd=[
+    ['住まい',H.type==='none'?0:(H.amt||0)],
+    ['車',S.car.none?0:(S.car.keep||0)+mon('car.ins','car.insPer')],
+    ['保険',(S.hoken.none?0:mon('hoken.amt','hoken.per'))+mon('hoken.sav','hoken.savPer')+mon('hoken.unk','hoken.unkPer')],
+    ['教育費・習い事',S.kids>0&&filled('edu.amt')?S.edu.amt:0],
+    ['電気・ガス',S.energy.amt||0],
+    ['通信費',S.tel.amt||0],
+    ['水道',filled('energy.water')?S.energy.water:0],
+    ['サブスク',S.sub.none?0:(S.sub.amt||0)]
+  ].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  return {bd,items,cons,unk,todo,score,band,month,year:month*12,inc,areaName};
 }
 
 /* ===== 結果画面 ===== */
@@ -639,14 +679,35 @@ function showResult(){
 
   h+=`<div class="card todo fade"><div class="ih"><h3>まずやること3つ</h3></div><ol>${r.todo.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 
-  h+=`<h2 class="sec">項目ごとの見直しポイント</h2><p>見直し効果の大きい順に並べています</p>`;
-  h+=r.items.map(i=>`<div class="card">
+  /* 固定費の内訳（金額の大きい順の横棒。色は1色、金額と割合を直接表示） */
+  if(r.bd.length){const tot=r.bd.reduce((a,x)=>a+x[1],0),mx=r.bd[0][1];
+    h+=`<div class="card"><div class="ih"><h3>毎月の固定費の内訳</h3></div>
+    <p class="tot">合計 <b>月${yen(tot)}</b></p>
+    <div class="bars" role="list">${r.bd.map(([n,v])=>{const p=Math.round(v/tot*100);return `<div class="bar" role="listitem" title="${n}：月${yen(v)}（${p}%）"><div class="bl2"><span>${n}</span><span><b>${yen(v)}</b> ${p}%</span></div><div class="trk"><i style="width:${Math.max(2,v/mx*100)}%"></i></div></div>`;}).join('')}</div></div>`;}
+
+  /* ★1・★2と保険はくわしく、★3（いい感じ）はまとめて短く */
+  const card=i=>`<div class="card">
     <div class="ih"><h3>${i.name}</h3>${stars(i.star)}</div>
     <span class="lv">${C.starWord[i.star]}</span>
     <div class="nums">${i.rows.map(x=>`<div>${x}</div>`).join('')}${i.save>0?`<div class="hit">見直せるかも：<b>月${yen(i.save)}</b></div>`:''}</div>
     ${advList(i.advs)}
     ${i.memo?`<p class="memo">${i.memo}</p>`:''}
-  </div>`).join('');
+  </div>`;
+  const full=r.items.filter(i=>i.star<3||i.id==='hoken'),good=r.items.filter(i=>i.star===3&&i.id!=='hoken');
+  h+=`<h2 class="sec">項目ごとの見直しポイント</h2><p>見直し効果の大きい順に並べています</p>`;
+  h+=full.map(card).join('');
+  if(good.length)h+=`<div class="card"><div class="ih"><h3>いい感じの項目</h3></div><p class="s3">タップすると、くわしく見られます</p>
+    ${good.map(i=>`<details class="dt g3"><summary><span class="gn">${i.name}</span>${stars(3)}</summary><div>
+      <div class="nums">${i.rows.map(x=>`<div>${x}</div>`).join('')}</div>${advList(i.advs)}${i.memo?`<p class="memo">${i.memo}</p>`:''}
+    </div></details>`).join('')}</div>`;
+
+  /* 手取りの使い方の目安（住まいカードの中に入れる） */
+  const hp=C.money.housePct,fp=C.money.futurePct;
+  const ratio=`<p class="rt">手取りの使い方の目安</p><div class="ratio">
+      <div><span>住まい＋水道光熱費</span><b>${hp*100}%${r.inc?`<small>月${yen(R(r.inc*hp))}</small>`:''}</b></div>
+      <div><span>貯金・投資など<br>将来のためのお金</span><b>${fp*100}%${r.inc?`<small>月${yen(R(r.inc*fp))}</small>`:''}</b></div>
+    </div>
+    <p style="margin:10px 0 0;font-size:15px">固定費を整えて生まれたゆとりを、将来のためのお金にまわしていきましょう。</p>`;
 
   h+=`<h2 class="sec">そのほかの固定費</h2><p>スコアには入れず、見直しのヒントだけお伝えします</p>`;
   h+=r.cons.map(c=>`<div class="card">
@@ -654,18 +715,10 @@ function showResult(){
     <div class="nums">${c.rows.map(x=>`<div>${x}</div>`).join('')}</div>
     ${c.big||''}
     ${advList(c.advs)}
+    ${c.home?ratio:''}
     ${c.extra||''}
     ${c.memo?`<p class="memo">${c.memo}</p>`:''}
   </div>`).join('');
-
-  /* 手取りの使い方の目安 */
-  const hp=C.money.housePct,fp=C.money.futurePct;
-  h+=`<div class="card"><div class="ih"><h3>手取りの使い方の目安</h3></div>
-    <div class="ratio">
-      <div><span>住まい＋水道光熱費</span><b>${hp*100}%${r.inc?`<small>月${yen(R(r.inc*hp))}</small>`:''}</b></div>
-      <div><span>貯金・投資など<br>将来のためのお金</span><b>${fp*100}%${r.inc?`<small>月${yen(R(r.inc*fp))}</small>`:''}</b></div>
-    </div>
-    <p class="adv" style="margin:12px 0 0;font-size:15px">固定費を整えて生まれたゆとりを、将来のためのお金にまわしていきましょう。</p></div>`;
 
   if(r.unk.length)h+=`<div class="card unk"><div class="ih"><h3>分からなかったところ</h3></div>
     ${advList(r.unk)}
@@ -675,6 +728,9 @@ function showResult(){
   <p class="caution">※金額は一般的な目安です。<br>実際の見直し額はご家庭の状況によって変わります。</p>`;
 
   h+=`<div class="cta">
+    <div class="prof"><img src="fp.png" alt="きょうパパのイラスト" width="72" height="72"><div><b>きょうパパ</b><span>石川の独立系FP・子育て世帯の家計相談</span></div></div>
+    <p class="pmsg">我慢する節約ではなく、一度見直せばずっと効く固定費の整え方を、いっしょに考えます。</p>
+    <div class="can"><p>相談でできること</p><ol><li>保険の重なりチェック</li><li>車両保険が必要かどうかの確認</li><li>貯める保険の増え方の比較</li></ol></div>
     <a class="btn" href="${C.line.consult}" target="_blank" rel="noopener" data-ev="click_line_consult">LINEで家計相談（初回無料）</a>
     <p class="smallt">理想の固定費をめざす方法をお伝えします</p>
     <p class="hint">LINEで<b>「家計相談」</b>と送ってください</p>
