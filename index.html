@@ -295,7 +295,7 @@ const CONFIG={
      ・保障の保険（死亡・医療・がんなど、貯める保険以外すべて）の目安＝大人1人 adult 円＋子ども1人 child 円
      ・気になる点（保障の保険が目安を超える／件数が many 件以上／分からない保険がある／貯める保険の中身が分からない）
        0個→★3、1個→★2、2個以上→★1
-     ・見直せるかも額＝（目安超え or 件数多めなら）保障の保険×rate ＋ 分からない保険×unkRate
+     ・見直せるかも額＝（目安を超えていれば）目安との差額、（目安以内で件数多めなら）保障の保険×rate ＋ 分からない保険×unkRate
      ・貯める保険（学資・個人年金・変額・終身など）は見直し額に入れない */
   hoken:{adult:5000,child:2000,many:4,rate:0.2,unkRate:0.2},
   /* サブスク：使っていないものがある→合計×rate が見直せるかも額。合計が star1Amount 円以上なら★1、未満なら★2
@@ -557,7 +557,8 @@ function judge(){
    if(prot===0&&sav===0&&uk===0){star=2;adv.push('保険に入っていない場合は、もしものときの備えが足りているか、一度たしかめてみませんか？');}
    else{
      star=f.length===0?3:f.length===1?2:1;
-     if(f.includes('over')||f.includes('many'))save+=R(prot*C.hoken.rate);
+     if(f.includes('over'))save+=R(prot-base);          /* 目安を超えた分 */
+     else if(f.includes('many'))save+=R(prot*C.hoken.rate); /* 目安以内でも件数が多いときは、重なりの分として保険料×rate */
      save+=R(uk*C.hoken.unkRate);
      if(prot===0)adv.push('保障の保険がない場合は、もしものときの備えが足りているかも確認してみませんか？');
      else if(star===3)adv.push('保障の保険は目安の範囲です。家族が増えたときや更新のときに見直すと安心です。');
