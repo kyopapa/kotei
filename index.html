@@ -166,6 +166,11 @@ select{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:1
 .hk p.k{font-weight:500}
 .retry{margin:22px 0 0}
 .copy{margin:16px 0 0;min-height:50px;font-size:16px}
+.tok{text-align:center}
+.tok .tk{margin:0;font-size:14px;color:var(--sub)}
+.tok .tt{margin:4px 0 0;font-size:19px;font-weight:700;color:var(--gold);line-height:1.5}
+.tok .tt small{font-size:13px;color:var(--sub);font-weight:400}
+.tok .td{margin:6px 0 12px;font-size:14px;line-height:1.7;text-align:left}
 .tot{margin:6px 0 4px;font-size:15px;color:var(--sub)}
 .tot b{color:var(--ink);font-size:18px}
 .bars{display:grid;gap:12px;margin-top:10px}
@@ -678,6 +683,13 @@ function showResult(){
     :`<div class="card save fade"><p class="t"><span class="nw">大きく見直すところは</span><span class="nw">見つかりませんでした。</span><br><span class="nw">今の形をキープしていきましょう。</span></p></div>`;
 
   h+=`<div class="card todo fade"><div class="ih"><h3>まずやること3つ</h3></div><ol>${r.todo.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+
+  /* 特典A（PDF）への案内：PDFのURLは載せず、LINEの「特典」キーワードで受け取ってもらう */
+  h+=`<div class="card tok"><p class="tk">くわしい見直し方は、特典PDFで</p>
+    <p class="tt">固定費を月3万円見直すコツ<small class="nw">（全16ページ）</small></p>
+    <p class="td">通信費・保険・自動車保険・サブスクなど、項目ごとの見直し方をまとめています。</p>
+    <a class="btn out" href="${C.line.friend}" target="_blank" rel="noopener" data-ev="click_line_tokuten">LINEで特典を受け取る</a>
+    <p class="hint">LINEで<b>「特典」</b>と送ってください</p></div>`;
 
   /* 固定費の内訳（金額の大きい順の横棒。色は1色、金額と割合を直接表示） */
   if(r.bd.length){const tot=r.bd.reduce((a,x)=>a+x[1],0),mx=r.bd[0][1];
